@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import type { OverlayState } from '../state.ts'
 
 /**
- * Escena del motor de animaciones vista EN VIVO: la página HTML de la escena (1080×1920) en un iframe escalado al cuadro del
+ * Escena del motor de animaciones vista EN VIVO: la página HTML de la escena (1080×1920, o 1920×1080 si el cuadro es horizontal) en un iframe escalado al cuadro del
  * preview, movida al mismo instante que el video con el mismo contrato que usa la grabación (cli/animaciones/capturar.ts):
  * se pausan sus animaciones CSS en el tiempo local y se llama window.__seek(t). Así lo que se ve aquí es lo que se grabará.
  * La página se abre con #preview para que el 3D baje su supermuestreo (la grabación final va en calidad completa).
  */
 interface Props {
   overlay: OverlayState
-  /** Ancho en px del cuadro del video dentro del preview */
+  /** Ancho y alto en px del cuadro del video dentro del preview (el formato de la página sale de su proporción) */
   width: number
+  height: number
   playhead: number
   playing: boolean
   /** Tiempo exacto del video final mientras se reproduce (el cursor de App se actualiza ~4 veces por segundo) */
@@ -22,7 +23,7 @@ interface SceneWindow extends Window {
   __listo?: Promise<unknown>
 }
 
-export function HtmlOverlay({ overlay: o, width, playhead, playing, ahora }: Props) {
+export function HtmlOverlay({ overlay: o, width, height, playhead, playing, ahora }: Props) {
   const ref = useRef<HTMLIFrameElement>(null)
   const [lista, setLista] = useState(false)
   const [error, setError] = useState('')
@@ -68,7 +69,8 @@ export function HtmlOverlay({ overlay: o, width, playhead, playing, ahora }: Pro
   }
 
   const visible = playhead >= o.start && playhead < o.end
-  const k = width / 1080
+  const [pw, ph] = width > height ? [1920, 1080] : [1080, 1920]
+  const k = width / pw
   return (
     <div className="html-overlay" style={{ display: visible ? 'block' : 'none' }} title={o.html}>
       <iframe
@@ -77,7 +79,7 @@ export function HtmlOverlay({ overlay: o, width, playhead, playing, ahora }: Pro
         {...({ credentialless: '' } as object)}
         src={`${o.htmlUrl}#preview`}
         onLoad={onLoad}
-        style={{ width: 1080, height: 1920, transform: `scale(${k})`, transformOrigin: '0 0', opacity: lista ? 1 : 0 }}
+        style={{ width: pw, height: ph, transform: `scale(${k})`, transformOrigin: '0 0', opacity: lista ? 1 : 0 }}
       />
       {!lista && visible && !error && <span className="html-overlay-estado">cargando escena…</span>}
       {error && <span className="html-overlay-estado error">⚠ {error}</span>}

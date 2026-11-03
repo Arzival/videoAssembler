@@ -30,7 +30,7 @@ mejoras de velocidad de la captura y el estado de las demás opciones que se eva
 voz + clips ──► transcripción (cli/transcribe.ts) ──► cortes de voz ──► piezas.json (tiempos del video final)
                                                                               │
 script Python por video (cli/animaciones/ejemplos/<video>-<estilo>.py) ◄──────┘
-   │  usa la librería del estilo (recorte.py, escritorio.py, plastilina.py, bauhaus.py, sombras.py)
+   │  usa la librería del estilo (recorte.py, escritorio.py, plastilina.py, bauhaus.py)
    ▼
 una página HTML por escena/tarjeta (_html/*.html, 1080×1920)
    │  cli/animaciones/capturar.ts: abre Chromium, por cada cuadro (30 fps) adelanta la animación (__seek),
@@ -105,7 +105,7 @@ for (let f = 0; f < frames; f++) {
 **Qué páginas lo declaran:**
 - `recorte.py`: `JS` ya tiene `_Q = 1000/CPS` → agregar `window.__cps = CPS`. Su 3D también recibe el tiempo cuantizado, así que entra completo.
 - `plastilina.py`: igual; las escenas que usan la salida lisa (`escena()` de `ejemplos/video11-plastilina.py`) agregan su tramo a `__liso`.
-- `escritorio.py`, `bauhaus.py`, `sombras.py`: no lo declaran (sus movimientos son lisos o a pasos irregulares) y se capturan como hoy.
+- `escritorio.py`, `bauhaus.py`: no lo declaran (sus movimientos son lisos o a pasos irregulares) y se capturan como hoy.
 
 **Ganancia esperada:** en Recorte y Plastilina, ~60 % menos capturas (la captura es la parte cara del 3D).
 
@@ -166,7 +166,6 @@ cli/animaciones/motor/
     escritorio.py       # ventana_titular, dialogo, progreso, terminal, comparacion, resumen, barra, mesa
     plastilina.py       # tarjeta_dato, escena_pasos, cifra, comparacion, sigueme
     bauhaus.py          # bloque_dato, specs, comparacion, escena_libre, sigueme
-    sombras.py          # narracion, aparicion, silueta, titulo_capitulo
 guiones/                # (en la carpeta de cada video) guion.json
 ```
 
@@ -250,7 +249,6 @@ Salida: `animaciones/_html/<id>.html`, `animaciones/overlays.json` y el `manifes
 2. **Escritorio** (El Readme).
 3. **Plastilina** (devlogs): pocas piezas por video, pero se reusa la salida lisa.
 4. **Bauhaus** (Inventario): tarjetas sobre cámara + una escena.
-5. **Sombras** (terror): el más particular; puede quedarse con más `libre`.
 
 Para cada estilo: (a) listar las escenas aprobadas de los últimos videos, (b) agruparlas en plantillas, (c) escribir la
 plantilla, (d) regenerar un video ya entregado con el motor y comparar contra el original (hoja de cuadros lado a lado).
@@ -400,7 +398,7 @@ TS antes de tiempo duplica trabajo).
 - [x] Plantillas de Recorte a partir de escenas aprobadas de El Log #04–#09.
 - [x] Regenerar El Log #09 con el motor y comparar contra el original.
 - [ ] Usarlo en el siguiente El Log real.
-- [ ] Repetir para Escritorio, Plastilina, Bauhaus y Sombras (en ese orden). *(Bauhaus hecho, con paridad exacta; faltan Escritorio, Plastilina y Sombras.)*
+- [ ] Repetir para Escritorio, Plastilina y Bauhaus (en ese orden). *(Bauhaus hecho, con paridad exacta; faltan Escritorio y Plastilina.)*
 
 ### Fase 2 · Vista previa en vivo
 - [x] `types.ts`: `html` opcional en `OverlaySpec`; `render.ts` falla claro si falta `file`.
@@ -526,7 +524,7 @@ propios vendedores: se toma como tendencia, no como dato medido.)
 
 #### A1. Subtítulos en el estilo de cada sección
 - **Qué:** subtítulos palabra por palabra (2–4 palabras visibles, la que suena resaltada) quemados en el video, con la
-  tipografía y colores del estilo de la sección (Recorte, Escritorio, Plastilina, Bauhaus, Sombras).
+  tipografía y colores del estilo de la sección (Recorte, Escritorio, Plastilina, Bauhaus).
 - **Cómo:** `cli/subtitulos.py` toma la transcripción por palabra del audio ya recortado (los tiempos del video final que ya
   calculamos para las animaciones), agrupa en frases cortas respetando pausas y puntuación, y genera una capa HTML transparente
   por estilo (`<estilo>.subtitulos(palabras)`) que se graba como un overlay más (o se ve en vivo con la Fase 2).
@@ -619,7 +617,7 @@ propios vendedores: se toma como tendencia, no como dato medido.)
 - Ver 10.1.
 
 #### C3. Granja
-- `lanza.sh` truena con rutas con espacios («terror demo») → usar el repartidor en Python (o B5).
+- `lanza.sh` truena con rutas con espacios → usar el repartidor en Python (o B5).
 - `recoge.py` copia `.webm` de 0 bytes si Syncthing aún no termina → esperar a tamaño estable y correr `verifica.py` siempre.
 - Contexto WebGL perdido en la Legion → `capturar.ts` ya truena; agregar reintento automático de la pieza en otra máquina.
 

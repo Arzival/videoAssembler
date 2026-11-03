@@ -123,7 +123,7 @@ python3 cli/animaciones/motor/motor.py seccion/N/guion-motor.json --base ~/Video
 - Con `--capturar` graba los WebM para el render.
 
 **Guion a mano:** un script de Python por video que usa las librerías de estilo (`recorte.py`, `bauhaus.py`,
-`escritorio.py`, `plastilina.py`, `sombras.py`). Hay 40+ guiones reales en `cli/animaciones/ejemplos/` como referencia.
+`escritorio.py`, `plastilina.py`). Hay 40+ guiones reales en `cli/animaciones/ejemplos/` como referencia.
 Se graban con:
 
 ```bash
@@ -179,6 +179,7 @@ python3 cli/revisar-entrega.py seccion/N/manifest.json --video seccion/N/final/x
 | `cli/subtitulos.py` | Subtítulos palabra por palabra en el estilo de la sección: una capa transparente. Corrige términos con `cli/subtitulos-diccionario.json`. |
 | `cli/portada.py` | 3 portadas de 1080×1920 con un cuadro nítido de la toma y el titular en el estilo. |
 | `cli/biblioteca.py` | Catálogo de tomas de relleno (`catalogo.json` + hoja de contacto) con avisos de calidad y búsqueda por tema. |
+| `cli/editar-voz.py` | Voz larga sin tomas (serie Archivo): quita tramos malos, topa las pausas y saca `palabras.json`/`grupos.json` sobre la voz editada. |
 | `cli/limpiar-audio.ts` | Quita ruido y eco del audio de un clip (DeepFilterNet) sin recomprimir el video. |
 | `cli/texto.ts` | Texto animado con fondo transparente (`rebote`, `deslizar`, `maquina`, `resaltar`, `subtitulo`). |
 | `cli/textclip.ts` | Graba una animación HTML exportada de TextDecoration como clip MP4. |
@@ -224,8 +225,7 @@ El repo nació para un canal personal; los guiones de `cli/animaciones/ejemplos/
   - noticias → Recorte;
   - conceptos → Escritorio;
   - videos generales → Plastilina;
-  - gadgets → Bauhaus;
-  - terror → Sombras.
+  - gadgets → Bauhaus.
 - **Propuestas:** viven en una carpeta aparte de «manifiestos de prueba» y se comparan en el editor antes de elegir.
 
 Adáptalo a tu flujo: lo único fijo es el manifiesto.

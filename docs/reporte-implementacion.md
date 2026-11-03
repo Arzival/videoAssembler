@@ -129,7 +129,7 @@ Implementación del plan de `docs/plan-motor-animaciones.md`, en el orden de su 
   - demo: `noticias/9/guion-plantillas.json` → `manifest de prueba/el-log-09-plantillas.json`
 - **Bauhaus:** tarjeta, escena, dato y sígueme. La réplica de dos piezas del Inventario #1 sale idéntica
   (`inventario/1/guion-motor.json`).
-- **Pendiente:** plantillas de Escritorio, Plastilina y Sombras, y usarlo en el siguiente video real.
+- **Pendiente:** plantillas de Escritorio y Plastilina, y usarlo en el siguiente video real.
 
 ### Fase 2 · Vista previa en vivo
 - Las capas del manifest pueden traer `html`, y el reproductor la muestra en vivo, sincronizada con la voz, sin haberla grabado.
@@ -175,7 +175,7 @@ Implementación del plan de `docs/plan-motor-animaciones.md`, en el orden de su 
 6. **Motor y vista previa en vivo** → `manifest de prueba/el-log-09-plantillas.json` y sus variantes `-b` y `-c`
 
 ## Pendientes
-- Plantillas del motor para Escritorio, Plastilina y Sombras.
+- Plantillas del motor para Escritorio y Plastilina.
 - Fase 3 (edición en el reproductor): esperar a usar la Fase 2 en un video real.
 - B7 (escenas sin alfa) y los ajustes de velocidad del VP9: necesitan aprobación.
 - Probar el modo de comparar con tus clips reales.

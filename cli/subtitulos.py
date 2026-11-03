@@ -1,6 +1,6 @@
 """Subtítulos palabra por palabra en el estilo de cada sección (PRUEBA DE LOOK: se activan por video cuando se aprueben).
 
-  python3 cli/subtitulos.py <manifest.json> --estilo plastilina|bauhaus|recorte|escritorio|sombras
+  python3 cli/subtitulos.py <manifest.json> --estilo plastilina|bauhaus|recorte|escritorio
                            [--audio voz-final.wav | --video render.mp4] [--base ~/Documents/Videos] [--out carpeta] [--manifest-out x.json]
 
 1. Transcribe el audio del video FINAL (del render o de la voz ya recortada) por frases, cada una por separado
@@ -32,8 +32,6 @@ ESTILOS = {
     'escritorio': dict(fonts='family=VT323', fam="'VT323'", peso=400, size=86, color='#0a0a0a',
                        caja='background:#ffffff;border:4px solid #0a0a0a;box-shadow:6px 6px 0 #0a0a0a;padding:2px 22px', sombra='none', trazo='0',
                        ac='#ffffff', acfondo='#0a1f8f'),
-    'sombras': dict(fonts='family=Share+Tech+Mono', fam="'Share Tech Mono'", peso=400, size=64, color='#d9d4c7',
-                    caja='', sombra='0 0 18px #000, 0 0 4px #000', trazo='0', ac='#ff3b2f', acfondo='transparent'),
 }
 
 

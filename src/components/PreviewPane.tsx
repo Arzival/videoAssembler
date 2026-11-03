@@ -454,7 +454,7 @@ export function PreviewPane({ clip, clips, voice, music, overlays, scrub, playhe
                 o.htmlUrl && (vivo || !o.url) ? (
                   // solo se montan las escenas cercanas al cursor (Chrome limita los contextos WebGL)
                   playhead >= o.start - 5 && playhead <= o.end + 2 ? (
-                    <HtmlOverlay key={o.id} overlay={o} width={frame.width} playhead={playhead} playing={playing} ahora={ahora} />
+                    <HtmlOverlay key={o.id} overlay={o} width={frame.width} height={frame.height} playhead={playhead} playing={playing} ahora={ahora} />
                   ) : null
                 ) : o.url ? (
                   <video

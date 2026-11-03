@@ -113,12 +113,24 @@ def N(keys, f='', suf='', pre=''):
             + (f' data-pre="{pre}"' if pre else '') + ' style="font-weight:inherit">0</b>')
 
 
-def page(mundo, capas, S0, dur, marca=('ARCHIVO', '#01'), css=''):
-    """Página opaca: diorama 3D (mundo = cuerpo JS async (M, THREE) → update(t)) + tilt-shift + capa de placas/pins."""
+def runtime(mundo, S0, pr=PR, post=None, formato='vertical'):
+    """Scripts del 3D (config + importmap + módulo). post = JS que corre dentro del runtime (ve THREE, ren, scene, cam, W, H)
+    y define POST(t): reemplaza a ren.render(scene, cam) en cada cuadro (posproceso: p. ej. la cinta VHS de vhsmaqueta).
+    formato='horizontal' → lienzo 3D de 1920×1080 (la cámara conserva Z = media altura visible, así que se ve más ancho)."""
     rt = RUNTIME.replace('__MUNDO__', mundo)
-    tres = (f'<script>window.MAQ={{S0:{S0},PR:{PR}}};window.__c3=new Promise(r=>window.__c3ok=r);</script>'
+    if formato == 'horizontal':
+        assert 'const W = 1080, H = 1920' in rt
+        rt = rt.replace('const W = 1080, H = 1920', 'const W = 1920, H = 1080', 1)
+    if post:
+        rt = rt.replace('const update = await', post + '\nconst update = await', 1).replace('aplicaCam(camEn(t)); ren.render(scene, cam);', 'aplicaCam(camEn(t)); POST(t);', 1)
+    return (f'<script>window.MAQ={{S0:{S0},PR:{pr}}};window.__c3=new Promise(r=>window.__c3ok=r);</script>'
             f'<script type="importmap">{{"imports":{{"three":"{THREE}/build/three.module.js","three/addons/":"{THREE}/examples/jsm/"}}}}</script>'
             f'<script type="module">{rt}</script>')
+
+
+def page(mundo, capas, S0, dur, marca=('ARCHIVO', '#01'), css=''):
+    """Página opaca: diorama 3D (mundo = cuerpo JS async (M, THREE) → update(t)) + tilt-shift + capa de placas/pins."""
+    tres = runtime(mundo, S0)
     mc = f'<div class="marca"><b>{marca[0]}</b><i>{marca[1]}</i></div>' if marca else ''
     return (f'<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>{CSS}{css}</style>{tres}</head><body>'
             f'<div class="estudio"><div id="c3"></div><i class="ts a1"></i><i class="ts a2"></i><i class="ts b1"></i><i class="ts b2"></i>'

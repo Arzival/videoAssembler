@@ -106,7 +106,7 @@ window.__seek=s=>{const ms=Math.floor(s*1000/_Q+1e-6)*_Q;const t=ms/1000,T=t+S0,
   if(x.sk)tr+=` translate(${((_h(fr*3+x.i)-.5)*x.sk).toFixed(1)}px,${((_h(fr*7+x.i)-.5)*x.sk).toFixed(1)}px)`;
   x.e.style.transform=tr;x.e.style.clipPath=cp}
  for(const [e,k] of N)e.textContent=(e.dataset.pre||'')+_f(_v(k,T),e.dataset.f)+(e.dataset.suf||'');
- for(const [e,v] of MQ){const w=e.scrollWidth/2;e.style.transform=`translateX(${(-((t*v)%%w)).toFixed(1)}px)`}
+ for(const [e,v] of MQ){const w=e.scrollWidth/2;e.style.transform=`translateX(${(-(((e.dataset.mqg?T:t)*v)%%w)).toFixed(1)}px)`}
  for(const [e,a,d,L] of DR)e.style.strokeDashoffset=(L*(1-_eo(_c((t-a)/d)))).toFixed(1);
  for(const [e,p,s,a,b] of LD)e.classList.toggle('on',t>=a&&t<b&&_h(Math.floor(t/p)*31+s)>.35);
  for(const [e,v] of RT)e.style.transform=`rotate(${(t*v).toFixed(2)}deg)`;
@@ -257,6 +257,17 @@ def page(body, dur, S0, fondo='radial-gradient(130% 80% at 50% 30%,#1b3bbf,#0610
          fechas=((0, ''),), reloj=(), cont0=0, osd=True, canal=True, entra=True, sale=True):
     """Página opaca de la cinta. glitches = [(t, dur, amp)] en segundos del video final; se agregan solos el de entrada y el de salida.
     modos = [(t, 'PLAY'|'REW'|'FF'|'PAUSE'|'REC'|'STOP'|'EJECT')], fechas = [(t, 'AGO. 01 2012')], reloj = [(t0, t1, seg0, seg1)] (hora del día)."""
+    c = cinta(body, dur, S0, fondo, glitches, modos, fechas, reloj, cont0, osd, canal, entra, sale)
+    return f"""<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>{BASE}</style></head><body>
+{c['html']}
+<script>{c['js']}</script></body></html>"""
+
+
+def cinta(body, dur, S0, fondo='radial-gradient(130% 80% at 50% 30%,#1b3bbf,#06103f 70%,#020414)', glitches=(), modos=(('0', 'PLAY'),),
+          fechas=((0, ''),), reloj=(), cont0=0, osd=True, canal=True, entra=True, sale=True, formato='vertical'):
+    """La cinta sin la página: {'html': div .tv con #scn (body), ruido, scanlines, viñeta y OSD; 'js': config + motor}.
+    Sirve para poner la cinta encima de otra escena (p. ej. el diorama de maqueta.py dentro de #scn): __seek queda en window
+    y las globales GL, MODOS, modo(T), _c y _Q son visibles para otros scripts de la página."""
     gl = [(round(t - S0, 3), d, a) for t, d, a in glitches]
     if entra:
         gl.append((0, .28, 1))
@@ -265,10 +276,10 @@ def page(body, dur, S0, fondo='radial-gradient(130% 80% at 50% 30%,#1b3bbf,#0610
     osd_html = ('<div id="osd"><div class="m"></div><div class="sp"></div><div class="cnt"></div><div class="rl"></div></div>' if osd else '')
     cfg = (f'const S0={S0},GL={json.dumps(gl)},MODOS={json.dumps([[float(a), m] for a, m in modos])},FECHAS={json.dumps([[float(a), f] for a, f in fechas])},'
            f'RELOJ={json.dumps([list(r) for r in reloj])},CONT0={cont0};')
-    return f"""<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>{BASE}</style></head><body>
-<div class="tv" style="--fondo:{fondo}"><div id="scn">{body}</div>{bug() if canal else ''}<canvas id="nz" width="1080" height="1920"></canvas>
-<div class="scan"></div><div class="vig"></div>{osd_html}</div>
-<script>{cfg}{JS}</script></body></html>"""
+    cw, ch = (1920, 1080) if formato == 'horizontal' else (1080, 1920)
+    html = (f'<div class="tv" style="--fondo:{fondo}"><div id="scn">{body}</div>{bug() if canal else ""}<canvas id="nz" width="{cw}" height="{ch}"></canvas>\n'
+            f'<div class="scan"></div><div class="vig"></div>{osd_html}</div>')
+    return dict(html=html, js=cfg + (JS_H if formato == 'horizontal' else JS))
 
 
 def subtitulos(G, dur, ocultar=()):
@@ -288,3 +299,37 @@ def subtitulos(G, dur, ocultar=()):
           "window.__listo=document.fonts.load('400 80px VT323').then(()=>document.fonts.ready).then(()=>{if(!document.fonts.check('400 80px VT323'))throw new Error('falta VT323')});"
           "window.__seek(0);")
     return (f"<!doctype html><html><head><meta charset=utf-8>{FONTS}<style>{css}</style></head><body><div id=s></div><script>{js}</script></body></html>")
+
+
+# ------------------------------------------------------------------ formato horizontal (1920×1080, YouTube)
+# Variantes derivadas por reemplazo: BASE y JS verticales quedan intactos (las páginas verticales no cambian ni un byte).
+def _rep(s, pares):
+    for a, b in pares:
+        assert a in s, a
+        s = s.replace(a, b)
+    return s
+
+
+BASE_H = _rep(BASE, [
+    ('html,body{width:1080px;height:1920px;', 'html,body{width:1920px;height:1080px;'),
+    ('#nz{position:absolute;inset:0;width:1080px;height:1920px;', '#nz{position:absolute;inset:0;width:1920px;height:1080px;'),
+    ('#osd .m{position:absolute;left:70px;top:70px;font-size:82px}', '#osd .m{position:absolute;left:64px;top:44px;font-size:64px}'),
+    ('#osd .sp{position:absolute;left:74px;top:150px;font-size:56px}', '#osd .sp{position:absolute;left:68px;top:106px;font-size:44px}'),
+    ('#osd .cnt{position:absolute;right:140px;top:70px;font-size:76px;text-align:right}', '#osd .cnt{position:absolute;right:70px;top:44px;font-size:60px;text-align:right}'),
+    ('#osd .rl{position:absolute;left:74px;top:204px;font-size:56px}', '#osd .rl{position:absolute;left:68px;top:148px;font-size:44px}'),
+    ('.bug{position:absolute;right:140px;top:160px;', '.bug{position:absolute;right:70px;top:112px;'),
+])
+JS_H = _rep(JS, [
+    ('const NW=270,NH=480;', 'const NW=480,NH=270;'),
+    ('g.clearRect(0,0,1080,1920);g.globalAlpha=.55;g.drawImage(ns,0,0,1080,1920);', 'g.clearRect(0,0,1920,1080);g.globalAlpha=.55;g.drawImage(ns,0,0,1920,1080);'),
+    ('g.fillRect(x0,y+k,1080,2)', 'g.fillRect(x0,y+k,1920,2)'),
+    ('banda(Math.floor(_h(fr*3+k)*1900)', 'banda(Math.floor(_h(fr*3+k)*1060)'),
+    ('%1920+1920+k*640)%1920),46,.8)', '%1080+1080+k*360)%1080),36,.8)'),
+    ('if(pausa)banda(1300+', 'if(pausa)banda(700+'),
+    ('banda(1872,48,.55);', 'banda(1046,34,.55);'),
+])
+
+
+def base(formato='vertical'):
+    """CSS base de la cinta para el formato."""
+    return BASE_H if formato == 'horizontal' else BASE

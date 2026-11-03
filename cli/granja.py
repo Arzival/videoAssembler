@@ -6,10 +6,10 @@
 
 lista.json = [[html, dur, salida.webm, peso]]  (peso: 3 = escena 3D, 2 = hoja opaca, 1 = capa transparente ligera)
 Carpeta de la Legion: GRANJA_LEGION (default ~/Sync/becario-render) con trabajos/<id>/ y resultados/<id>/.
-Capacidad relativa: CAP_MAC (1.0) y CAP_LEGION (1.0; 0 = no usarla). La Zenbook ya no se usa (lenta).
+Capacidad relativa: CAP_MAC (1.0) y CAP_LEGION (1.0; 0 = no usarla). GRANJA_FORMATO=horizontal para tandas 1920×1080. La Zenbook ya no se usa (lenta).
 
 Arreglos frente a los scripts sueltos de antes:
- · sin xargs ni sh -c: las rutas con espacios («terror demo») ya no truenan;
+ · sin xargs ni sh -c: las rutas con espacios ya no truenan;
  · al recoger espera a que el .webm deje de crecer y comprueba su duración (antes se copiaban archivos de 0 bytes mientras
    Syncthing aún los pasaba);
  · revisa cuadros en blanco (capa 3D que perdió el contexto WebGL en la otra máquina) y, si los hay, la regraba en la Mac;
@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAP_TS = os.path.join(RAIZ, 'cli', 'animaciones', 'capturar.ts')
+FORMATO = os.environ.get('GRANJA_FORMATO', 'vertical')  # vertical (1080×1920) | horizontal (1920×1080), toda la tanda
 LEGION = os.path.expanduser(os.environ.get('GRANJA_LEGION', '~/Sync/becario-render'))
 ESTADO = os.path.join(os.path.expanduser('~'), '.cache', 'granja')
 ESPERA_MAX = float(os.environ.get('GRANJA_ESPERA', 3600))
@@ -49,7 +50,7 @@ def en_blanco(path):
 
 def capturar(html, dur, out):
     for _ in range(2):
-        r = subprocess.run(['node', CAP_TS, html, f'{float(dur):.2f}', out], capture_output=True, text=True)
+        r = subprocess.run(['node', CAP_TS, html, f'{float(dur):.2f}', out, '--formato', FORMATO], capture_output=True, text=True)
         if r.returncode == 0:
             return True, r.stdout.strip()
     return False, r.stderr[-400:]
@@ -74,9 +75,9 @@ def reparte(ID, lista):
         for html, dur, out, peso in asig['leg']:
             nm = os.path.basename(out)[:-5]
             shutil.copy(html, os.path.join(dest, nm + '.html'))
-            esc.append({'html': nm + '.html', 'dur': dur, 'salida': nm + '.webm', 'tiene_3d': peso == 3})
+            esc.append({'html': nm + '.html', 'dur': dur, 'salida': nm + '.webm', 'tiene_3d': peso == 3, 'formato': FORMATO})
             mapa.append([html, dur, out, nm + '.webm'])
-        json.dump({'id': ID, 'nota': 'capturar.ts del repo; con 3D usa el envoltorio GPU; varias en paralelo, las más largas primero.', 'escenas': esc},
+        json.dump({'id': ID, 'formato': FORMATO, 'nota': f'capturar.ts del repo con --formato {FORMATO}; con 3D usa el envoltorio GPU; varias en paralelo, las más largas primero.', 'escenas': esc},
                   open(os.path.join(dest, 'tarea.json'), 'w'), indent=2, ensure_ascii=False)
     os.makedirs(ESTADO, exist_ok=True)
     json.dump(dict(mac=asig.get('mac', []), legion=mapa), open(os.path.join(ESTADO, f'{ID}.json'), 'w'), indent=1, ensure_ascii=False)
