@@ -31,14 +31,17 @@ nueva = V.nueva
 C = dict(n=0, OUT='', REL='', VOZ='', WORK='', PRE='')
 
 
-def configura(n):
-    """Rutas de archivo/<n> (SALIDA y REL las cambian)."""
+def configura(n, sub=None, pre=None):
+    """Rutas de archivo/<n> (SALIDA y REL las cambian). sub = subcarpeta de animaciones/ para una propuesta aparte
+    (no pisa las piezas aprobadas); pre = prefijo de los .webm (por defecto «av<n>-»)."""
     C['n'] = n
     C['OUT'] = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser(f'~/Documents/Videos/archivo/{n}/animaciones')))
     C['REL'] = os.environ.get('REL', f'archivo/{n}/animaciones')
     C['VOZ'] = os.path.normpath(os.path.join(C['OUT'], '..', 'voz'))
+    if sub:
+        C['OUT'], C['REL'] = os.path.join(C['OUT'], sub), f"{C['REL']}/{sub}"
     C['WORK'] = os.path.join(C['OUT'], '_html')
-    C['PRE'] = f'av{n}-'
+    C['PRE'] = pre or f'av{n}-'
     C['PAL'] = None
 
 
@@ -177,18 +180,24 @@ def _piezas(nombre):
 
 
 def pagina(S0, S1, body, mundo, piezas=None, glitches=(), modos=((0, 'PLAY'),), fechas=((0, ''),), reloj=(), warps=(),
-           ticker_txt=None, ticker_vel=200, ticker_fin=None, entra=True, sale=True):
+           ticker_txt=None, ticker_vel=200, ticker_fin=None, entra=True, sale=True, post=None):
     """Página opaca vertical: diorama 3D en #scn (tiembla con la cinta) + grafismo + ruido/OSD.
-    piezas = nombre de maqueta_piezas/<nombre>.js que se antepone al mundo."""
+    piezas = nombre de maqueta_piezas/<nombre>.js que se antepone al mundo. post = posproceso propio (por defecto POST).
+    warps = [(a, b, 'pausa')] congela el mundo, (a, b, 'rew', v) lo rebobina a v× y (a, b, 'desde', x) lo reproduce desde el segundo x."""
     V.nueva(S0)
     deco = ticker(ticker_txt, S0, ticker_fin, ticker_vel) if ticker_txt else ''
     c = V.cinta('<div id="c3"></div>' + body + deco, round(S1 - S0, 3), S0, fondo='#c9c2b6', glitches=glitches, modos=modos,
                 fechas=fechas, reloj=reloj, entra=entra, sale=sale)
     c['html'] = c['html'].replace(V.bug(), V.bug(f"{C['n']:02d}"))
-    js3d = Q.runtime(_piezas(piezas) + mundo, S0, pr=1, post=POST)
+    js3d = Q.runtime(_piezas(piezas) + mundo, S0, pr=1, post=post or POST)
     warp = f'const WARPS={json.dumps([list(w) for w in warps])};'
+    pinjs = PINJS
+    if any(w[2] == 'desde' for w in warps):
+        tw = "return m==='rew'?a-(T-a)*(v||10):a;"
+        assert tw in pinjs
+        pinjs = pinjs.replace(tw, "return m==='rew'?a-(T-a)*(v||10):m==='desde'?v+(T-a):a;")
     return (f'<!doctype html><html><head><meta charset="utf-8">{V.FONTS}{Q.FONTS}<style>{V.BASE}{CSS}</style>'
-            f'{js3d}</head><body>\n{c["html"]}\n<script>{c["js"]}{warp}{PINJS}</script></body></html>')
+            f'{js3d}</head><body>\n{c["html"]}\n<script>{c["js"]}{warp}{pinjs}</script></body></html>')
 
 
 def escribe(paginas, fin, ocultar=(), ids=None):

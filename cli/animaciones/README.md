@@ -59,12 +59,17 @@ Todos los tiempos de un guion están en **segundos del video final**; cada escen
 Historias del mundo tech contadas **100 % con animación** sobre la voz (no hay tomas de cámara). El usuario deja `untitled.wav` en la carpeta; todo lo demás se genera:
 
 1. **Voz.** `ffmpeg -i untitled.wav -ac 1 -af speechnorm=e=6.25:r=0.00001:l=1 -c:a pcm_s24le voz.wav`. Luego `python3 cli/revisar-voz.py voz.wav --out voz/` para encontrar arranques fallidos y tomas repetidas (se queda la última toma completa). Después `python3 cli/editar-voz.py archivo/N --quitar <tramos> --cortes-seccion <segundos>` → `voz/voz-editada.wav` (pausas topadas a 0.3 s, 0.5 s en cambios de tema), `palabras.json` y `grupos.json`. Revisa `palabras.json`: los nombres que Whisper escribe mal van a `cli/subtitulos-diccionario.json` y se vuelve a correr.
-2. **Estilo.** VHS + Maqueta si la historia es trágica; Maqueta sola si es graciosa o rara. Dile al usuario cuál y por qué.
+2. **Estilo** (desde Archivo #08 reemplazan a VHS + Maqueta). **Cine** si la historia es trágica (víctimas, desastres) o épica con objetos físicos impresionantes (espacio, máquinas); **Viñeta** si es irónica, absurda, un error caro sin víctimas, un drama de empresa o algo abstracto (números, tablas, código). Nunca cómic con muertos. Desempate: no más de 2 seguidos del mismo estilo. Dile al usuario cuál y por qué.
 3. **Guion.** `ejemplos/archivoNN-<tema>.py` (vertical, ver `archivo02-mars.py` y `archivo03-morris.py`) con el kit `archivo_corto.py`; el formato largo de YouTube usa `archivo_largo.py` (ver `yt-archivo01-*.py`). Las piezas 3D reutilizables de cada historia viven en `maqueta_piezas/*.js` (`pagina(..., piezas='c5-mars')`). Todos los tiempos en segundos de `voz-editada.wav`; las palabras se ubican con `A.W('palabra', desde)`.
 4. **OSD que cuenta la historia:** PLAY en el presente, REW (con `WARPS` que rebobinan el mundo) cuando dice «esto ocurrió en…», FF para volver, PAUSE en el golpe, REC en la lección «Así que…», STOP/EJECT en la tarjeta final. Las fechas del fechador cambian con el salto.
 5. **Capturar:** `python3 cli/animaciones/ejemplos/archivoNN-….py` (o `SOLO_HTML=1` para revisar; `node cli/animaciones/foto.ts pagina.html out.png t` saca un cuadro). Escribe `animaciones/av{N}-*.webm`, `overlays.json` y la capa de subtítulos.
 6. **Manifest:** clip base `archivo/N/negro.mp4` (negro 1080×1920 60 fps, trimOut = FIN), voz `voz/voz-editada.wav` (volumen 1, `cuts: []`), música `musica-fondo.m4a` a 0.04, overlays de `overlays.json`. Copia en `~/Documents/Videos/manifest de prueba/archivo-NN.json`.
 7. **Render** solo con aprobación: `node cli/render.ts archivo/N/manifest.json --base ~/Documents/Videos --out archivo/N/final`, luego `python3 cli/revisar-entrega.py archivo/N/manifest.json --video <mp4> --out archivo/N/final/revision`.
+
+**Propuestas de estilo nuevas (Archivo #08, nov 2026)** — documentadas para reutilizarlas, cada una con su módulo y su guion de ejemplo:
+- «Viñeta» (cómic animado): [`docs/estilos/archivo-vineta.md`](../../docs/estilos/archivo-vineta.md) · `vineta.py` + `vineta.js` · `ejemplos/archivo08-ariane-vineta.py`.
+- «Cine» (documental 3D de planos cercanos): [`docs/estilos/archivo-cine.md`](../../docs/estilos/archivo-cine.md) · `cine.py` + `cine.js` · `ejemplos/archivo08-ariane-cine.py`.
+- Sonido: desde el #08 los efectos se hacen con `cli/efectos-reales.py` (ruido filtrado y golpes con cuerpo; `efectos-sonido.py` suena a 8 bits). Mismo formato de `efectos.json`, con su propio vocabulario (está en la cabecera del script).
 
 Reglas de la serie:
 - **Las cifras en pantalla son las que dice el audio**, aunque la fuente oficial diga otra (el ticker también).
@@ -96,8 +101,8 @@ HTML de siempre (contrato `__seek`/`__listo`), escribe `overlays.json` y, con `m
 (para verla en vivo en el reproductor) y `file` (el `.webm` que tendrá al grabarse). Tiempos: segundos o `{"palabra": "x", "n": 1,
 "desfase": -0.1}` resueltos contra la transcripción del audio final. `variantes_gancho` genera un manifiesto extra por variante.
 - Recorte: `fases` (genérica, reproduce cualquier escena hecha a mano) y `titular`, `cifra`, `comparacion`, `lista`, `cita`,
-  `logo_dato`, `antes_despues`; capas `sigueme` y `cabecera`. Ejemplos: `noticias/9/guion-motor.json` (réplica exacta de El Log #09)
-  y `noticias/9/guion-plantillas.json`.
+  `logo_dato`, `antes_despues`; capas `sigueme` y `cabecera`. Ejemplos: `el log/9/guion-motor.json` (réplica exacta de El Log #09)
+  y `el log/9/guion-plantillas.json`.
 - Bauhaus: `tarjeta`, `escena`, `dato`, `sigueme`. Ejemplo: `inventario/1/guion-motor.json`.
 - `js3d` en una escena = JS propio (vía de escape); `html` en una pieza = HTML propio.
 

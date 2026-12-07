@@ -1,14 +1,14 @@
 """El Log #12 · el robo a Binance · edición «Recorte 3D»: primera plana de papel, titulares que golpean y sellos, más una caja fuerte
 de cartón de la que salen monedas. Cada pieza se anota en `sfx`; al final va a efectos.json para cli/efectos-sonido.py.
-Tiempos = noticias/12/voz/voz-editada.wav (84.40 s). Plantilla: ellog-11-recorte3d.py.
+Tiempos = el log/12/voz/voz-editada.wav (84.40 s). Plantilla: ellog-11-recorte3d.py.
 Uso: python3 ejemplos/ellog-12-recorte3d.py   (escribe HTML, lista.json, overlays.json y efectos.json; la captura va con granja.py)
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import recorte as K
 
-OUT = os.path.expanduser('~/Documents/Videos/noticias/12/recorte')
-REL = 'noticias/12/recorte'
+OUT = os.path.expanduser('~/Documents/Videos/el log/12/recorte')
+REL = 'el log/12/recorte'
 WORK = os.path.join(OUT, '_html'); os.makedirs(WORK, exist_ok=True)
 FIN = 85.4
 TOP = 330

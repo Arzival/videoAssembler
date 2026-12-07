@@ -3,8 +3,8 @@ y cada noticia se cuenta con tarjetas de marco blanco: variante A (foto a sangre
 texto blanco, botón blanco y favorito de cristal) y variante B (foto arriba, contenido sobre blanco, botón negro y
 corazón). La «foto» es un lienzo teñido y el objeto 3D vive dentro de ella: cada tarjeta se parte en dos capas,
 `lo` (marco + foto, debajo del canvas 3D) y `hi` (desenfoque + textos, encima).
-Tiempos = voz recortada de noticias/4 (voz/voz-norm.wav, 122.86 s). Necesita internet al capturar.
-Uso: SALIDA=noticias/4/animaciones REL=noticias/4/animaciones python3 ejemplos/ellog-04-destino.py [ids…]   (SOLO_HTML=1 para revisar)
+Tiempos = voz recortada de el log/4 (voz/voz-norm.wav, 122.86 s). Necesita internet al capturar.
+Uso: SALIDA="el log/4/animaciones" REL="el log/4/animaciones" python3 ejemplos/ellog-04-destino.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -509,7 +509,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/4/animaciones')
+        rel = os.environ.get('REL', 'el log/4/animaciones')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)
         print('overlays.json')

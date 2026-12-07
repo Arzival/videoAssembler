@@ -1,14 +1,14 @@
 """El Log #14 · Gemini 4 Carbon, el modelo que no puedes usar · edición «Recorte 3D»: tabla periódica de papel (Carbon y Argon) y
 futbol de cartón (el refuerzo que salió en la foto pero no entró a la cancha). Efectos de sonido de cancha y de cámara en `sfx`.
-Tiempos = noticias/14/voz/voz-editada.wav (76.08 s). Plantilla: ellog-12-recorte3d.py.
+Tiempos = el log/14/voz/voz-editada.wav (76.08 s). Plantilla: ellog-12-recorte3d.py.
 Uso: python3 ejemplos/ellog-14-recorte3d.py   (escribe HTML, lista.json, overlays.json y efectos.json; la captura va con granja.py)
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import recorte as K
 
-OUT = os.path.expanduser('~/Documents/Videos/noticias/14/recorte')
-REL = 'noticias/14/recorte'
+OUT = os.path.expanduser('~/Documents/Videos/el log/14/recorte')
+REL = 'el log/14/recorte'
 WORK = os.path.join(OUT, '_html'); os.makedirs(WORK, exist_ok=True)
 FIN = 77.0
 TOP = 330

@@ -1,6 +1,6 @@
 """El Log #02 (semana del 6 al 12 oct 2026). Sin clips: TODO el video son escenas encadenadas sobre un fondo base.
-Tiempos = segundos del video final = de noticias/2/voz/voz-recortada.wav (sin el error del final, recortada a -35 dB/0.2 s).
-Uso: SALIDA=noticias/2/animaciones python3 ejemplos/ellog-02.py [ids…]   (SOLO_HTML=1 para revisar)
+Tiempos = segundos del video final = de el log/2/voz/voz-recortada.wav (sin el error del final, recortada a -35 dB/0.2 s).
+Uso: SALIDA="el log/2/animaciones" python3 ejemplos/ellog-02.py [ids…]   (SOLO_HTML=1 para revisar)
 Al correrlo sin ids escribe overlays.json listo para el manifiesto.
 """
 import json, os, subprocess, sys
@@ -354,7 +354,7 @@ document.getElementById('k1').textContent=(1+6*e(105.8,1.2)).toFixed(0)+'×';doc
 # ───────── 1:59 · cierre (arriba queda la tarjeta «Sígueme»)
 PIEZAS.append(('e07-cierre', 118.6, FIN, L.cierre(ENTRADAS, round(FIN - 118.6, 2))))
 
-SIGUEME = ('seguir', 118.7, FIN)  # copia de noticias/1/animaciones/seguir.webm
+SIGUEME = ('seguir', 118.7, FIN)  # copia de el log/1/animaciones/seguir.webm
 
 if __name__ == '__main__':
     solo = set(sys.argv[1:])
@@ -368,7 +368,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/2/animaciones')
+        rel = os.environ.get('REL', 'el log/2/animaciones')
         ovs = [{'file': f'{rel}/{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         ovs.append({'file': f'{rel}/{SIGUEME[0]}.webm', 'start': SIGUEME[1], 'end': SIGUEME[2], 'trimIn': 0, 'scale': 1, 'position': 'center'})
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)

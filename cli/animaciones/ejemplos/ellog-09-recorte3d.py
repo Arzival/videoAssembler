@@ -2,8 +2,8 @@
 sellos, tickets y recortes con cinta, hojas que entran rasgadas, 12 cps) + objetos 3D de papel y cartón con sombras reales
 (medallas con logos recortados que se levantan como pop-up, ícono de app de cartón, maletín, laptop, sello de goma, lupa).
 Arriba, cabecera de periódico con cintillo rojo que corre los datos (la cinta de El Log de esta edición).
-Base: ellog-08-recorte3d.py. Tiempos = voz recortada de noticias/9 (voz/voz-norm.wav, 92.95 s).
-Uso: SALIDA=~/Documents/Videos/noticias/9/animaciones REL=noticias/9/animaciones python3 ejemplos/ellog-09-recorte3d.py [ids…]   (SOLO_HTML=1 para revisar)
+Base: ellog-08-recorte3d.py. Tiempos = voz recortada de el log/9 (voz/voz-norm.wav, 92.95 s).
+Uso: SALIDA="~/Documents/Videos/el log/9/animaciones" REL="el log/9/animaciones" python3 ejemplos/ellog-09-recorte3d.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -13,7 +13,7 @@ from recorte import titular, tacha, subraya, circulo, flecha, recorte, nota, sel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAP = os.path.join(HERE, '..', 'capturar.ts')
-OUT = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser('~/Documents/Videos/noticias/9/animaciones')))
+OUT = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser('~/Documents/Videos/el log/9/animaciones')))
 WORK = os.path.join(OUT, '_html'); os.makedirs(WORK, exist_ok=True)
 FIN = 92.95
 TOP = 330          # primer renglón útil (debajo de la cabecera)
@@ -237,7 +237,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/9/animaciones')
+        rel = os.environ.get('REL', 'el log/9/animaciones')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)
         print('overlays.json')

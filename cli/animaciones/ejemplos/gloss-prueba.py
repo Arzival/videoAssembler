@@ -1,5 +1,5 @@
 """Corre un guion existente con el tema «gloss» (ver gloss.py), sin modificarlo.
-Uso: SALIDA=noticias/2/animaciones-gloss REL=noticias/2/animaciones-gloss python3 ejemplos/gloss-prueba.py ellog-02 [ids…]
+Uso: SALIDA="el log/2/animaciones-gloss" REL="el log/2/animaciones-gloss" python3 ejemplos/gloss-prueba.py ellog-02 [ids…]
 """
 import os, runpy, sys
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -222,7 +222,7 @@ El repo nació para un canal personal; los guiones de `cli/animaciones/ejemplos/
 - **Carpeta de medios:** `~/Documents/Videos`, con un proyecto por carpeta numerada dentro de cada sección. Por eso varios
   scripts usan ese valor por defecto, pero todos aceptan `--base` o `SALIDA`.
 - **Un estilo por sección:**
-  - noticias → Recorte;
+  - el log → Recorte;
   - conceptos → Escritorio;
   - videos generales → Plastilina;
   - gadgets → Bauhaus.

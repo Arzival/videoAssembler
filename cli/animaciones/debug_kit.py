@@ -16,10 +16,12 @@ COLA = .1
 C = dict(n=0, estilo='', OUT='', REL='', VOZ='', WORK='', PRE='', PAL=None)
 
 
-def configura(n, estilo):
-    C.update(n=n, estilo=estilo, PAL=None, PRE=f'd{n}-{estilo}-')
-    C['OUT'] = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser(f'~/Documents/Videos/debug/{n}/animaciones/{estilo}')))
-    C['REL'] = os.environ.get('REL', f'debug/{n}/animaciones/{estilo}')
+def configura(n, estilo, carpeta=None, pre=None):
+    """carpeta / pre: para una variante que no pise las piezas aprobadas (p. ej. carpeta='lluvia-v2', pre='d3-lluvia2-')."""
+    carpeta = carpeta or estilo
+    C.update(n=n, estilo=estilo, PAL=None, PRE=pre or f'd{n}-{estilo}-')
+    C['OUT'] = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser(f'~/Documents/Videos/debug/{n}/animaciones/{carpeta}')))
+    C['REL'] = os.environ.get('REL', f'debug/{n}/animaciones/{carpeta}')
     C['VOZ'] = os.path.expanduser(f'~/Documents/Videos/debug/{n}/voz')
     C['WORK'] = os.path.join(C['OUT'], '_html')
 

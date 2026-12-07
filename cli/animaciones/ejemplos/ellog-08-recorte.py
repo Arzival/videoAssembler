@@ -2,8 +2,8 @@
 Titulares que golpean palabra por palabra, tachones, marcatextos, sellos de goma, tickets de terminal y recortes con cinta;
 la hoja de cada capítulo entra rasgada sobre la anterior y todo se mueve a 12 cps. Arriba, cabecera de periódico con
 cintillo rojo de «última hora» que corre los datos (la cinta de El Log de esta edición).
-Tiempos = voz recortada de noticias/8 (97.46 s), los mismos de ellog-08-trayecto.py.
-Uso: SALIDA=~/Documents/Videos/noticias/8/recorte REL=noticias/8/recorte python3 ejemplos/ellog-08-recorte.py [ids…]   (SOLO_HTML=1 para revisar)
+Tiempos = voz recortada de el log/8 (97.46 s), los mismos de ellog-08-trayecto.py.
+Uso: SALIDA="~/Documents/Videos/el log/8/recorte" REL="el log/8/recorte" python3 ejemplos/ellog-08-recorte.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -227,7 +227,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/8/recorte')
+        rel = os.environ.get('REL', 'el log/8/recorte')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)
         print('overlays.json')

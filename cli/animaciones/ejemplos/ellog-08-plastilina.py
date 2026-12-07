@@ -2,8 +2,8 @@
 aplastan, bloques de plastilina aplanada, números y figuras 3D (logos, escudo, muñequito, teclado de bolitas, ventanitas, robot
 con lupa) que caen, brotan y se aplastan con temblor de stop-motion a 12 cps. Arriba, la cinta de El Log en plastilina con la
 etiqueta «ÚLTIMA HORA» que late y una franja que corre los datos.
-Tiempos = voz recortada de noticias/8 (97.46 s), los mismos de ellog-08-recorte.py.
-Uso: SALIDA=~/Documents/Videos/noticias/8/plastilina REL=noticias/8/plastilina python3 ejemplos/ellog-08-plastilina.py [ids…]   (SOLO_HTML=1 para revisar)
+Tiempos = voz recortada de el log/8 (97.46 s), los mismos de ellog-08-recorte.py.
+Uso: SALIDA="~/Documents/Videos/el log/8/plastilina" REL="el log/8/plastilina" python3 ejemplos/ellog-08-plastilina.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -20,7 +20,7 @@ def letras(lineas, *a, **k):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAP = os.path.join(HERE, '..', 'capturar.ts')
-OUT = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser('~/Documents/Videos/noticias/8/plastilina')))
+OUT = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser('~/Documents/Videos/el log/8/plastilina')))
 WORK = os.path.join(OUT, '_html'); os.makedirs(WORK, exist_ok=True)
 FIN = 97.46
 TOP = 210          # primer renglón útil (debajo de la cinta, que ocupa 0–150)
@@ -263,7 +263,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b_ - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/8/plastilina')
+        rel = os.environ.get('REL', 'el log/8/plastilina')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b_, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b_, _ in PIEZAS]
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)
         print('overlays.json')

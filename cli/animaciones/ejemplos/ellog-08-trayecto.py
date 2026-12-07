@@ -1,7 +1,7 @@
 """El Log #08 · diseño «Trayecto» con la cinta de noticiero arriba. Semana de una sola noticia (PHP2Shell) partida en capítulos.
 Reutiliza los ayudantes de ellog-06-trayecto.py (tray, baraja, escena, contadores) y solo cambia guion y tiempos.
-Tiempos = voz recortada de noticias/8 (voz/voz-norm.wav, 97.46 s). Necesita internet al capturar.
-Uso: SALIDA=noticias/8/animaciones REL=noticias/8/animaciones python3 ejemplos/ellog-08-trayecto.py [ids…]   (SOLO_HTML=1 para revisar)
+Tiempos = voz recortada de el log/8 (voz/voz-norm.wav, 97.46 s). Necesita internet al capturar.
+Uso: SALIDA="el log/8/animaciones" REL="el log/8/animaciones" python3 ejemplos/ellog-08-trayecto.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import importlib.util, json, os, subprocess, sys
 
@@ -276,7 +276,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/8/animaciones')
+        rel = os.environ.get('REL', 'el log/8/animaciones')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)
         print('overlays.json')

@@ -176,7 +176,7 @@ estilo que ya existen (`recorte.titular`, `bauhaus.forma`, etc.). No se reescrib
 
 ```jsonc
 {
-  "video": "noticias/10",
+  "video": "el log/10",
   "estilo": "recorte",            // un estilo por video (regla de estilos oficiales)
   "fin": 92.95,                   // duración del video final
   "transcripcion": "voz/palabras.json",   // tiempos por palabra (para resolver "palabra")
@@ -236,7 +236,7 @@ Cada plantilla se saca de escenas reales ya aprobadas (El Log #04–#09) para qu
 ### 4.5 Cómo se usa
 
 ```bash
-python3 cli/animaciones/motor/motor.py ~/Documents/Videos/noticias/10/guion.json            # genera HTML + overlays.json + manifest
+python3 cli/animaciones/motor/motor.py ~/Documents/Videos/el log/10/guion.json            # genera HTML + overlays.json + manifest
 python3 cli/animaciones/motor/motor.py … --capturar [ids…]                                   # graba (con la Fase 0)
 python3 cli/animaciones/motor/motor.py … --solo e01-app                                      # regenera una escena
 ```

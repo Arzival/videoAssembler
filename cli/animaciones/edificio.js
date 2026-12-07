@@ -17,7 +17,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const CFG = window.EDI, ESC = CFG.ESC;
-await Promise.all(['500 40px "IBM Plex Mono"', '600 40px "IBM Plex Mono"', '600 100px "Inter Tight"', '300 100px "Inter Tight"'].map(f => document.fonts.load(f)));
+await Promise.all(['500 40px "IBM Plex Mono"', '600 40px "IBM Plex Mono"', '600 100px "Inter Tight"', '300 100px "Inter Tight"', ...(ESC.postits ? ['700 80px "Caveat"'] : [])].map(f => document.fonts.load(f)));
 await document.fonts.ready;
 
 const W = 1080, H = 1920;
@@ -73,16 +73,20 @@ const mk = (g, mt, x, y, z, par, rx = 0, ry = 0, rz = 0) => { const m = new THRE
 
 // geometría fija: se arma en grupos temporales y se fusiona por material (pocas llamadas de dibujo, mismas sombras)
 const CUBO = new Map();
+const SUELTAS = !!(ESC.apagadoPisos || ESC.vacios);   // v2: las pantallas de los cuartos no se fusionan, así sí se apagan
 const fija = obj => {
   (obj.parent || obj).updateMatrixWorld(true);
+  const sueltas = [];
   obj.traverse(m => {
     if (!m.isMesh) return;
+    if (m.userData.suelta) { sueltas.push(m); return }
     const g = m.geometry.clone().applyMatrix4(m.matrixWorld);
     for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
     if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);   // RoundedBoxGeometry no trae índice: sin esto se perdían escritorio, teclado y cajonera
     if (!CUBO.has(m.material)) CUBO.set(m.material, []);
     CUBO.get(m.material).push(g);
   });
+  for (const m of sueltas) scene.attach(m);
   if (obj.parent) obj.parent.remove(obj);
 };
 const fusiona = () => {
@@ -218,7 +222,7 @@ const dev = (par, x, y, z, pose, ry = 0) => {
 };
 
 // ---------- cuartos genéricos ----------
-const PANTALLAS = [], TARJETAS = [], MARCOS = [];
+const PANTALLAS = [], TARJETAS = [], MARCOS = [], VAC = [];
 const VENTANA = (G, R, wx, pint) => {
   const z = -RD - .125, y0 = R.y, hh = RP - SL, ww = 1.5, s0 = .95, s1 = 2.35, x0 = R.x - 1.6, x1 = R.x + 1.6;
   mk(BX(wx - ww / 2 - x0, hh, .25), pint, (x0 + wx - ww / 2) / 2, y0 + hh / 2, z, G);
@@ -267,7 +271,7 @@ const escritorio = (G, x, y, z, w = 1.4, dos = false, idx = 0) => {
     mk(RB(.6, .36, .03, .008), NEG, 0, 1.06, .02, M);
     const s = new THREE.Mesh(new THREE.PlaneGeometry(.56, .32), SCR[(idx + (mx > x ? 1 : 0)) % 3].mat);
     s.position.set(0, 1.06, .036); M.add(s);
-    PANTALLAS.push([s, idx]);
+    PANTALLAS.push([s, idx]); if (SUELTAS) s.userData.suelta = 1;
   }
   mk(RB(.42, .016, .14, .005), std('#1b1d22', .5), x, y + .768, z + .1, G);
   mk(RB(.06, .025, .1, .012), std('#1b1d22', .45), x + .32, y + .772, z + .1, G);
@@ -294,7 +298,11 @@ for (const R of CUARTOS) {
   fija(G);
   if (lit) {
     const pose = Math.floor(r(14) * 4);
-    const F = new THREE.Group(); silla(F, dx, R.y, -2.72, (r(15) - .5) * .3); dev(F, dx, R.y, -2.69, pose); fija(F);
+    const F = new THREE.Group(); silla(F, dx, R.y, -2.72, (r(15) - .5) * .3); dev(F, dx, R.y, -2.69, pose);
+    // ESC.vacios = [[t, cuarto]]: ese dev se levanta y se va en t (queda la silla vacía); sus piezas no se fusionan para poder moverlas
+    const vac = (ESC.vacios || []).find(v => v[1] === R.i);
+    if (vac) { scene.add(F); const [S, D] = F.children; VAC.push({ S, D, t: vac[0], i: R.i, ry: S.rotation.y, z: S.position.z, pose,
+      fa: ['der', 'izq'].map(l => [D.userData[l][1], D.userData[l][1].rotation.x]) }) } else fija(F);
     const frio = new THREE.Color().setHSL(.6 + r(16) * .04, .55, .55);
     const op = .3 + r(17) * .25;
     const ts = [tarjeta(3.0, 2.3, frio, op, dx, R.y + 1.2, -3.98), tarjeta(2.6, 2.8, frio, op * .45, dx, R.y + RP - SL - .01, -2.6, Math.PI / 2),
@@ -315,7 +323,7 @@ for (const R of CUARTOS) {
   MARCOS.push([fr, R.i]);
 }
 // los 16: cuartos encendidos (sin el del narrador), en orden de lectura casual
-const DIECISEIS = CUARTOS.filter(R => R.i !== NARR && !DARK.includes(R.i)).sort((p, q) => h(p.i * 7.7) - h(q.i * 7.7)).slice(0, 16).map(R => R.i);
+const DIECISEIS = CUARTOS.filter(R => R.i !== NARR && !DARK.includes(R.i)).sort((p, q) => h(p.i * 7.7) - h(q.i * 7.7)).slice(0, ESC.marcosN || 16).map(R => R.i);
 
 // ---------- cuarto del narrador (a detalle) ----------
 const RN = CUARTOS[NARR];
@@ -430,6 +438,100 @@ mk(CY(.012, .012, 1.7, 8), CROMO, dX, 2.5, -3.86, NR, 0, 0, Math.PI / 2);
 silla(NR, dX, 0, dZ - .08);
 const yo = dev(NR, dX, 0, dZ - .06, 0);
 const P0 = { u: BRAZOS.t.u, f: BRAZOS.t.f }, P2 = { u: BRAZOS.l.u, f: BRAZOS.l.f };
+// ---------- narrador con vida (ESC.vivo): brazos articulados que teclean mientras escribe en el chat, se recargan con ESC.recl,
+// la cabeza (con capucha, para que se lea el giro) voltea con ESC.mira (radianes; + = hacia su izquierda) y toma la taza
+// (ESC.sorbos = [[t, dur]], ESC.sorboTaza = [x, z] en coordenadas de Madrugada). Sin ESC.vivo queda como siempre. ----------
+const VIVO = !!ESC.vivo, VIDA = { brazos: [], taza: null }, ON = new THREE.Vector3(RN.x, RN.y, 0);
+const tecleando = t => (ESC.chat || []).some(([t0, q, tx]) => q === 'yo' && t >= t0 && t < t0 + tx.length / 20);
+if (VIVO) {
+  for (const l of ['der', 'izq']) yo.userData[l].forEach(m => { m.visible = false });
+  const malla = g => { const m = new THREE.Mesh(g, SIL); m.castShadow = true; scene.add(m); return m };
+  for (const s of [-1, 1]) VIDA.brazos.push({ s, a: malla(new THREE.CylinderGeometry(.038, .032, 1, 12)), b: malla(new THREE.CylinderGeometry(.031, .025, 1, 12)),
+    codo: malla(new THREE.SphereGeometry(.034, 12, 10)), mano: malla(new THREE.SphereGeometry(.03, 12, 10)) });
+  const cab = yo.userData.cab; cab.rotation.order = 'YXZ';
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.125, 22, 14, 0, Math.PI * 2, 0, Math.PI * .6), SIL); cap.position.set(0, .012, .035); cap.rotation.x = -.55; cap.castShadow = true; cab.add(cap);
+  if (ESC.sorboTaza) {
+    const g = new THREE.Group(), c = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.033, 0], [.036, .006], [.039, .09], [.035, .09], [.032, .012], [0, .012]].map(([a, b]) => new THREE.Vector2(a, b)), 24), CER);
+    const a = new THREE.Mesh(new THREE.TorusGeometry(.024, .007, 8, 16, Math.PI), CER); a.position.set(.04, .048, 0); a.rotation.z = -Math.PI / 2;
+    const f = new THREE.Mesh(new THREE.CircleGeometry(.034, 20), CAFE); f.rotation.x = -Math.PI / 2; f.position.y = .072;
+    c.castShadow = true; g.add(c, a, f); g.rotation.y = 2.6; g.position.set(ESC.sorboTaza[0] + dX, .7625, ESC.sorboTaza[1] + dZ); NR.add(g);
+    VIDA.taza = g; VIDA.tp = g.position.clone();
+  }
+}
+const _A = new THREE.Vector3(), _B = new THREE.Vector3(), _C = new THREE.Vector3(), _D = new THREE.Vector3(), _E = new THREE.Vector3(), _Q = new THREE.Vector3(), _UP = new THREE.Vector3(0, 1, 0);
+const tramo = (m, a, b) => { m.position.copy(a).add(b).multiplyScalar(.5); _D.copy(b).sub(a); m.scale.set(1, _D.length(), 1); m.quaternion.setFromUnitVectors(_UP, _D.normalize()) };
+const mezcla = (a, b, p) => a.map((x, i) => x + (b[i] - x) * p);
+const vida = t => {
+  const rec = llaves(ESC.recl || [[0, 0]], t), mira = llaves(ESC.mira || [[0, 0]], t), tec = tecleando(t), up = yo.userData.up, cab = yo.userData.cab;
+  up.rotation.y = mira * .22; cab.rotation.y = mira * .78;
+  let sor = 0, fase = 0;
+  for (const [t0, d] of ESC.sorbos || []) if (t >= t0 && t < t0 + d) { fase = (t - t0) / d; sor = 1 }
+  const beb = sor ? eio(k(fase, .3, .12)) * (1 - eio(k(fase, .58, .1))) : 0;
+  cab.rotation.x = -beb * .3;
+  yo.updateMatrixWorld(true);
+  const boca = cab.localToWorld(_Q.set(0, -.06, -.15)).toArray();
+  for (const B of VIDA.brazos) {
+    const s = B.s;
+    up.localToWorld(_A.set(s * .2, .5, -.03));   // hombro
+    let m = [ON.x + dX + s * .085 + (tec ? Math.sin(t * 5.3 + s * 2) * .03 : 0), ON.y + .815 + (tec ? Math.abs(Math.sin(t * 15 + s * 1.7)) * .014 : 0), -3.33 + (tec ? Math.sin(t * 3.1 + s) * .012 : 0)];
+    m = mezcla(m, [ON.x + dX + s * .13, ON.y + .64, dZ - .3], eio(Math.min(1, rec * 1.4)));   // regazo
+    if (s < 0 && VIDA.taza) {
+      const tp = VIDA.tp, ag = [ON.x + tp.x, ON.y + tp.y + .055, tp.z];
+      const p1 = eio(k(fase, 0, .16)), p2 = eio(k(fase, .16, .22)), p3 = eio(k(fase, .62, .2)), p4 = eio(k(fase, .84, .16));
+      if (sor) { const base = m; m = mezcla(m, ag, p1); m = mezcla(m, boca, p2 * (1 - p3)); m = mezcla(m, base, p4) }
+      const sube = sor ? p2 * (1 - p3) : 0;
+      VIDA.taza.position.set(tp.x + (boca[0] - ON.x - tp.x) * sube, tp.y + (boca[1] - ON.y - .055 - tp.y) * sube, tp.z + (boca[2] - tp.z) * sube);
+      VIDA.taza.rotation.x = -sube * k(fase, .38, .1) * (1 - k(fase, .56, .08)) * .7;
+    }
+    _B.set(...m);
+    // IK de dos huesos, codo hacia abajo y afuera
+    const la = .32, lb = .35; _D.copy(_B).sub(_A); let d = _D.length(); if (d > la + lb - .004) { d = la + lb - .004; _B.copy(_A).addScaledVector(_D.normalize(), d) } else _D.normalize();
+    const x = (la * la - lb * lb + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, la * la - x * x));
+    _E.set(s * .45, -1, .25); _E.addScaledVector(_D, -_E.dot(_D)).normalize();
+    _C.copy(_A).addScaledVector(_D, x).addScaledVector(_E, hh);
+    tramo(B.a, _A, _C); tramo(B.b, _C, _B); B.codo.position.copy(_C); B.mano.position.copy(_B);
+  }
+};
+// vecinos que se van (ESC.vacios): teclean mientras están; en t se levantan, empujan la silla y desaparecen; el cuarto se apaga 1 s después
+const vecinos = t => {
+  for (const V of VAC) {
+    const u = eio(k(t, V.t, .8)), up = V.D.userData.up;
+    V.D.visible = t < V.t + .8;
+    up.rotation.x = [0, -.3, .3, -.1][V.pose] + Math.sin(t * .9 + V.i) * .012 + u * .35;
+    V.D.position.y = u * .28; V.D.position.z = -2.69 + u * .3;
+    for (const [fa, rx] of V.fa) fa.rotation.x = rx + (u ? 0 : Math.sin(t * 13 + V.i + rx * 9) * .05);
+    V.S.rotation.y = V.ry + u * .7; V.S.position.z = V.z + u * .32;
+  }
+};
+const vacioEn = i => { const V = VAC.find(v => v.i === i); return V ? V.t + 1 : 1e9 };
+// post-its en la pared junto a la ventana (ESC.postits = [[t, texto, x, y, z, giro, color, escala]], coordenadas del cuarto del
+// narrador: piso y 0, pared del fondo z −4); ESC.postitsCaen = segundo en que se despegan uno por uno y caen al piso
+const POST = (ESC.postits || []).map(([t0, txt, x, y, z, rot, col, esc = 1], pi) => {
+  const L = lienzo(320, 320), g = L.g;
+  const gr = g.createLinearGradient(0, 0, 0, 320); gr.addColorStop(0, col || '#f2df74'); gr.addColorStop(1, col || '#e9cf5c');
+  g.fillStyle = gr; g.fillRect(0, 0, 320, 320); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, 0, 320, 34);
+  g.fillStyle = '#2a2a2a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const ls = txt.split('\n'), fs = ls.length > 2 ? 64 : 78;
+  ls.forEach((l, i) => { let f = i === 0 && ls.length > 1 ? fs * 1.12 : fs; g.font = `700 ${f}px "Caveat"`; const w = g.measureText(l).width; if (w > 280) { f *= 280 / w; g.font = `700 ${f}px "Caveat"` }
+    g.fillText(l, 160, 170 + (i - (ls.length - 1) / 2) * fs * 1.02) });
+  const grp = new THREE.Group(); grp.position.set(x, y + .04 * esc, z); grp.rotation.z = rot; grp.scale.setScalar(esc); grp.userData = { x, y: y + .04 * esc, z, rot, pi }; NR.add(grp);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.08, .08, 1, 6), std('#ffffff', .9, 0, { map: L.tex, side: THREE.DoubleSide })); m.position.y = -.04; m.castShadow = true; grp.add(m);
+  return [grp, t0];
+});
+const muevePostits = t => {
+  for (const [grp, t0] of POST) {
+    const s = eo(k(t, t0, .4)), u = grp.userData; grp.visible = t >= t0;
+    grp.position.set(u.x, u.y, u.z); grp.rotation.set(-(1 - s) * 1.25 + Math.sin(t * 1.7 + t0) * .015, 0, u.rot);
+    if (ESC.postitsCaen == null) continue;
+    const d = t - ESC.postitsCaen - u.pi * .45, piso = .03;
+    if (d <= 0) continue;
+    const pel = eio(k(d, 0, .5)), dc = Math.max(0, d - .35), y = Math.max(piso, u.y - 2.2 * dc * dc), ya = y <= piso;
+    grp.position.set(u.x + (ya ? Math.sin(u.pi * 2.1) * .12 : Math.sin(dc * 5 + u.pi) * .05 * Math.min(1, dc * 2)), y, u.z + .012 + Math.min(.35, dc * .3));
+    grp.rotation.set(ya ? -Math.PI / 2 + .02 : pel * .9 + Math.sin(dc * 7 + u.pi) * .5 * Math.min(1, dc * 2), 0, u.rot + (ya ? u.pi * .7 : dc * (u.pi % 2 ? 1.3 : -1.1)));
+  }
+};
+// relámpagos secos sobre la ciudad (ESC.rayos = [t, …])
+const rayoEn = t => { let f = 0; for (const t0 of ESC.rayos || []) { const d = t - t0; if (d < 0 || d > .9) continue; f = Math.max(f, d < .06 ? 1 : d < .13 ? .12 : d < .22 ? .8 : .8 * Math.exp(-(d - .22) * 7)) } return f };
 // polvo del cuarto
 const NP = 700, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3);
 pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
@@ -484,11 +586,11 @@ const CIUDAD = [];
 
 // ---------- cielo ----------
 const cielo = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uA: { value: 0 } },
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uA: { value: 0 }, uF: { value: 0 } },
   vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform float uA;varying vec3 vP;void main(){float y=max(vP.y,0.);
+  fragmentShader: `uniform float uA,uF;varying vec3 vP;void main(){float y=max(vP.y,0.);
     vec3 top=mix(vec3(.006,.009,.022),vec3(.08,.13,.26),uA),hor=mix(vec3(.025,.032,.06),vec3(.75,.42,.26),uA);
-    vec3 c=mix(hor,top,pow(y,.45));gl_FragColor=vec4(c,1.);}`,
+    vec3 c=mix(hor,top,pow(y,.45))+uF*vec3(.55,.6,.78)*(.35+.65*pow(y,.3));gl_FragColor=vec4(c,1.);}`,
 }));
 cielo.renderOrder = -1; scene.add(cielo);
 const NE = 600, eg = new THREE.BufferGeometry(), ep = new Float32Array(NE * 3);
@@ -510,6 +612,18 @@ const ESP = lienzo(1024, 400);
   g.strokeStyle = 'rgba(169,200,255,.5)'; g.lineWidth = 3; g.beginPath(); g.arc(860, 230, 92, 0, 7); g.stroke();
   g.beginPath(); g.moveTo(860, 230); g.lineTo(860, 160); g.moveTo(860, 230); g.lineTo(905, 252); g.stroke();
 }
+// ESC.espTxt = [[t, etiqueta, línea 1, línea 2, cuerpo de la línea 1 (opcional)]]: el espectacular cambia de anuncio en t (parpadea al cambiar)
+let _espI = -1;
+const pintaESP = i => {
+  const [, tag, l1, l2, px] = ESC.espTxt[i], g = ESP.g, gr = g.createLinearGradient(0, 0, 0, 400);
+  gr.addColorStop(0, '#162238'); gr.addColorStop(1, '#0b111d'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 400);
+  g.fillStyle = '#f2b45a'; g.font = '600 34px "IBM Plex Mono"'; g.textBaseline = 'alphabetic'; g.fillText(tag, 70, 105);
+  const linea = (txt, s, y) => { g.font = `600 ${s}px "Inter Tight"`; const w = g.measureText(txt).width; if (w > 890) g.font = `600 ${s * 890 / w}px "Inter Tight"`; g.fillText(txt, 64, y) };
+  g.fillStyle = '#eef1f6';
+  if (px) { linea(l1, px, 128 + px * .78); if (l2) { g.fillStyle = '#a9c8ff'; linea(l2, 44, 372) } }
+  else { linea(l1, 118, 232); if (l2) linea(l2, 118, 346) }
+  ESP.tex.needsUpdate = true;
+};
 const espMat = std('#111318', .6, 0, { emissive: '#ffffff', emissiveMap: ESP.tex, emissiveIntensity: 1.1, map: ESP.tex });
 const espect = new THREE.Mesh(new THREE.PlaneGeometry(9.1, 3.4), espMat); espect.position.set(0, yf(NF) + 4.1, -1.86); scene.add(espect);
 const espFocos = [-3, 0, 3].map(x => { const m = new THREE.Mesh(new THREE.CircleGeometry(.07, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1d6').multiplyScalar(4) })); m.position.set(x, yf(NF) + 5.86, -.7); m.rotation.x = Math.PI / 2 + .5; scene.add(m); return m });
@@ -517,7 +631,7 @@ const espFocos = [-3, 0, 3].map(x => { const m = new THREE.Mesh(new THREE.Circle
 fusiona();
 
 // ---------- luces ----------
-scene.add(new THREE.HemisphereLight('#3b4a6e', '#0b0c10', .5));
+const hemi = new THREE.HemisphereLight('#3b4a6e', '#0b0c10', .5); scene.add(hemi);
 const clave = new THREE.DirectionalLight('#8ea4d6', .7);
 clave.position.set(-24, 40, 32); clave.target.position.set(0, 12, -2);
 clave.castShadow = true; clave.shadow.mapSize.set(2048, 2048); clave.shadow.bias = -.0004; clave.shadow.normalBias = .03;
@@ -548,6 +662,10 @@ const lineasEn = t => {
       const n = Math.min(txt.length, Math.floor((t - t0) * 20));
       L.push({ t: '› ' + txt.slice(0, n) + (n < txt.length && (t * 2 % 1) < .5 ? '▍' : ''), c: '#ffffff', b: 1 });
       L.push({ t: '', c: '#000' });
+    } else if (ESC.chatIA && txt) {   // ESC.chatIA: la IA contesta con su texto (tecleado), sin código
+      const n = Math.min(txt.length, Math.floor((t - t0) * 26));
+      L.push({ t: '◆ ' + txt.slice(0, n), c: '#f0c9a8', b: 1 });
+      L.push({ t: '', c: '#000' });
     } else {
       const n = Math.floor((Math.min(t, fin) - t0) * (ESC.vel || 9));
       for (let j = 0; j < n; j++) { const l = CODIGO[(i * 17 + j) % CODIGO.length]; L.push({ t: l, c: colorea(l) }) }
@@ -566,8 +684,9 @@ const pintaPantalla = (t, on) => {
   g.fillStyle = '#d97757'; g.fillRect(22, 15, 14, 14);
   g.fillStyle = '#c8d3f5'; g.fillText('claude · sesión', 48, 23);
   g.textAlign = 'right'; g.fillStyle = '#7f8ba3'; g.fillText('generando' + '.'.repeat(1 + Math.floor(t * 2) % 3), 1000, 23); g.textAlign = 'left';
-  const L = lineasEn(t), alto = 25, vis = Math.floor((600 - 64) / alto), ini = Math.max(0, L.length - vis);
-  L.slice(ini).forEach((l, i) => { g.fillStyle = l.c; g.font = l.b ? '600 21px "IBM Plex Mono"' : '500 20px "IBM Plex Mono"'; g.fillText(l.t, 24, 66 + i * alto) });
+  const CF = ESC.chatPx || 20, alto = ESC.chatPx ? Math.round(CF * 1.25) : 25;   // ESC.chatPx: cuerpo del chat para planos cerrados
+  const L = lineasEn(t), vis = Math.floor((600 - 64) / alto), ini = Math.max(0, L.length - vis);
+  L.slice(ini).forEach((l, i) => { g.fillStyle = l.c; g.font = l.b ? `600 ${CF + 1}px "IBM Plex Mono"` : `500 ${CF}px "IBM Plex Mono"`; g.fillText(l.t, 24, 66 + i * alto) });
   PANT.tex.needsUpdate = true;
 };
 
@@ -604,12 +723,16 @@ const camEn = t => {
 };
 window.__proy = p => { const P = new THREE.Vector3(...p).project(cam); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H] };
 
-const apagaCuarto = i => ESC.apagado[0] + h(i * 3.3) * (ESC.apagado[1] - ESC.apagado[0]);
+// ESC.apagadoPisos: los cuartos se apagan piso por piso (de arriba abajo) en vez de al azar
+const apagaCuarto = i => ESC.apagadoPisos ? ESC.apagado[0] + ((NF - 1 - Math.floor(i / NC)) + h(i * 3.3) * .7) / NF * (ESC.apagado[1] - ESC.apagado[0])
+  : ESC.apagado[0] + h(i * 3.3) * (ESC.apagado[1] - ESC.apagado[0]);
 window.__u3 = t => {
   if (window.__perdido || ren.getContext().isContextLost()) throw new Error('contexto WebGL perdido');
   const on = t < ESC.apaga;
   const parp = t >= ESC.apaga - .18 && t < ESC.apaga && ((t - ESC.apaga + .18) * 22 % 2) < 1;
-  const luz = on && !parp ? 1 : 0, lamp = t < ESC.apaga + .9 ? 1 : 0;
+  // ESC.lampOn = segundo en que se prende la lámpara del narrador (parpadea al prender); sin la clave está prendida desde el inicio
+  const lOn = ESC.lampOn == null ? 1 : t < ESC.lampOn ? 0 : (t - ESC.lampOn < .28 && ((t - ESC.lampOn) * 18 % 2) > 1.1) ? 0 : 1;
+  const luz = on && !parp ? 1 : 0, lamp = t < ESC.apaga + .9 ? lOn : 0;
   const am = llaves(ESC.amanecer, t);
   // narrador
   pintaPantalla(t, luz > 0);
@@ -640,11 +763,14 @@ window.__u3 = t => {
     fa.position.set(s * lerp(P0.f[0], P2.f[0], recl), lerp(P0.f[1], P2.f[1], recl), lerp(P0.f[2], P2.f[2], recl)); fa.rotation.x = lerp(P0.f[3], P2.f[3], recl);
   }
   yo.rotation.x = Math.sin(t * .9) * .006;
+  if (VIVO) vida(t);
+  if (VAC.length) vecinos(t);
+  if (POST.length) muevePostits(t);
   muevePolvo(t); polvo.material.opacity = .2 + .35 * luz;
   // edificio: pantallas y brillos se apagan uno por uno al final; marcos de los 16
   pintaSCR(t);
-  for (const [s, i] of PANTALLAS) s.visible = !DARK.includes(i) && t < apagaCuarto(i);
-  for (const [ts, i] of TARJETAS) { const v = t < apagaCuarto(i); ts.forEach(x => { x.visible = v }) }
+  for (const [s, i] of PANTALLAS) s.visible = !DARK.includes(i) && t < apagaCuarto(i) && t < vacioEn(i);
+  for (const [ts, i] of TARJETAS) { const v = t < apagaCuarto(i) && t < vacioEn(i); ts.forEach(x => { x.visible = v }) }
   const [m0, mr, m1, m2, m3] = ESC.marcos;
   for (const [fr, i] of MARCOS) { const j = DIECISEIS.indexOf(i); fr.visible = j >= 0 && ((t >= m0 + j * mr && t < m1) || (t >= m2 && t < m3)) }
   // ciudad, cielo, amanecer
@@ -655,6 +781,17 @@ window.__u3 = t => {
   clave.intensity = .7 + am * 1.2; clave.color.setRGB(.55 + am * .4, .64 + am * .2, .84 - am * .2);
   scene.fog.color.setRGB(.027 + am * .2, .039 + am * .13, .07 + am * .1);
   espMat.emissiveIntensity = 1.1 * (t < ESC.espect ? 1 : 0); espFocos.forEach(f => { f.visible = t < ESC.espect });
+  if (ESC.espTxt) {
+    let i = 0; ESC.espTxt.forEach(([t0], j) => { if (t >= t0) i = j });
+    if (i !== _espI) { _espI = i; pintaESP(i) }
+    const dc = t - ESC.espTxt[i][0], dp = ESC.espect - t;   // parpadea al cambiar de anuncio y antes de apagarse
+    if ((i > 0 && dc < .3 && (dc * 20 % 2) < 1) || (dp > 0 && dp < .35 && (dp * 18 % 2) < 1)) espMat.emissiveIntensity = .15;
+  }
+  if (ESC.rayos) {
+    const ry = rayoEn(t);
+    cielo.material.uniforms.uF.value = ry; clave.intensity += ry * 5; hemi.intensity = .5 + ry * 2.2;
+    scene.fog.color.r += ry * .05; scene.fog.color.g += ry * .055; scene.fog.color.b += ry * .07;
+  }
   // cámara (en mano, muy leve: proporcional a la distancia)
   const c = camEn(t), dist = Math.hypot(c[0] - c[3], c[1] - c[4], c[2] - c[5]), amp = .004 + dist * .0012;
   cam.position.set(c[0] + Math.sin(t * .37) * amp, c[1] + Math.cos(t * .29) * amp, c[2]); cam.fov = c[6]; cam.updateProjectionMatrix(); cam.lookAt(c[3], c[4], c[5]);

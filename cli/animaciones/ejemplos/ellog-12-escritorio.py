@@ -1,6 +1,6 @@
 """El Log #12 · el robo a Binance · edición «Escritorio» (noticia muy importante): LogOS con marquesina «ÚLTIMA HORA».
 Capas: 'mesa' → un capítulo transparente por tema → 'seguir' → 'barra' (la cinta). Plantilla: ellog-08-escritorio.py.
-Tiempos = noticias/12/voz/voz-editada.wav (84.40 s). Cada ventana, diálogo, clic y tecleo se anota en `sfx`; al final va a
+Tiempos = el log/12/voz/voz-editada.wav (84.40 s). Cada ventana, diálogo, clic y tecleo se anota en `sfx`; al final va a
 animaciones/efectos.json para que cli/efectos-sonido.py arme la pista de efectos.
 Uso: python3 ejemplos/ellog-12-escritorio.py [--lista]   (--lista escribe los HTML, lista.json, overlays.json y efectos.json sin capturar)
 """
@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import escritorio as E
 from escritorio import sprite, teclea, progreso, N, cursor, grafica, ap
 
-OUT = os.path.expanduser('~/Documents/Videos/noticias/12/animaciones')
-REL = 'noticias/12/animaciones'
+OUT = os.path.expanduser('~/Documents/Videos/el log/12/animaciones')
+REL = 'el log/12/animaciones'
 WORK = os.path.join(OUT, '_html'); os.makedirs(WORK, exist_ok=True)
 FIN = 85.4
 TOP = 150

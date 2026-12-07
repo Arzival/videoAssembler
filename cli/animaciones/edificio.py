@@ -18,6 +18,10 @@ ESC (metros, mundo; el cuarto del narrador tiene el piso en y 13.6 y el frente a
     el monitor del narrador, apagado = [t0, t1] (los demás cuartos se apagan escalonados), marcos = [t0, ritmo, t1, t2, t3]
     (marco ámbar en los 16 cuartos del estudio: se encienden uno por uno de t0 a t1 y vuelven de t2 a t3), ciudad = llaves de brillo de las ventanas, espect = segundo en que se
     apaga el espectacular.
+    Claves v2 (opcionales; sin ellas todo queda igual): vivo (brazos articulados que teclean con el chat, mira = llaves de giro
+    de cabeza, sorbos = [[t, dur]] + sorboTaza = [x, z]), vacios = [[t, cuarto]] (ese vecino se levanta y se va; silla vacía),
+    apagadoPisos (el apagado va piso por piso), lampOn, rayos = [t…], espTxt = [[t, etiqueta, l1, l2, cuerpo]] (anuncios del
+    espectacular), marcosN, chatIA / chatPx (la IA contesta con texto; letra del monitor), postits / postitsCaen (pared del cuarto).
 Zonas: texto principal x 60–1000 / y 280–1300; subtítulos y 1340–1520; libre abajo (y > 1600) y el borde derecho.
 Costo: más pesado que Madrugada (sombras 2048 + bloom + bokeh); medir con foto.ts antes de capturar.
 """
@@ -37,5 +41,6 @@ def page(S0, dur, capas, esc, marca=('DEBUG', '#01'), pr=PR):
     tres = (f'<script>window.EDI={cfg};window.__c3=new Promise(r=>window.__c3ok=r);</script>'
             f'<script type="importmap">{{"imports":{{"three":"{THREE}/build/three.module.js","three/addons/":"{THREE}/examples/jsm/"}}}}</script>'
             f'<script type="module">{RUNTIME}</script>')
-    return (f'<!doctype html><html><head><meta charset="utf-8">{M.FONTS}<style>{M.CSS}</style>{tres}</head><body>'
+    fonts = M.FONTS.replace('&display', '&family=Caveat:wght@700&display') if esc.get('postits') else M.FONTS   # Caveat solo para los post-its
+    return (f'<!doctype html><html><head><meta charset="utf-8">{fonts}<style>{M.CSS}</style>{tres}</head><body>'
             f'<div id="c3"></div>{mc}{"".join(capas)}<script>const S0={S0};{M.JS}</script></body></html>')

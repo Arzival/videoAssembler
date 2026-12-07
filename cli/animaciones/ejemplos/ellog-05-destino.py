@@ -1,7 +1,7 @@
 """El Log #05 · diseño «Destino» (gloss 2 + tarjetas tipo destino de viaje) con la cinta de noticiero arriba.
 Reutiliza de ellog-04-destino.py el sistema de tarjetas (fc, meta, boton, FCSS), el 3D base y la cinta.
-Tiempos = voz recortada de noticias/5 (voz/voz-norm.wav, 125.22 s). Necesita internet al capturar.
-Uso: SALIDA=noticias/5/animaciones REL=noticias/5/animaciones python3 ejemplos/ellog-05-destino.py [ids…]   (SOLO_HTML=1 para revisar)
+Tiempos = voz recortada de el log/5 (voz/voz-norm.wav, 125.22 s). Necesita internet al capturar.
+Uso: SALIDA="el log/5/animaciones" REL="el log/5/animaciones" python3 ejemplos/ellog-05-destino.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import importlib.util, json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -272,7 +272,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/5/animaciones')
+        rel = os.environ.get('REL', 'el log/5/animaciones')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)
         print('overlays.json')

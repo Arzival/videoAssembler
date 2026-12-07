@@ -1,6 +1,6 @@
 """El Log #02 · prueba de la dirección «gloss» (composiciones nuevas + capa 3D con three.js).
-Mismos tiempos que ellog-02.py (voz recortada de noticias/2). Necesita internet al capturar (three.js y fuentes por CDN).
-Uso: SALIDA=noticias/2/animaciones-gloss2 REL=noticias/2/animaciones-gloss2 python3 ejemplos/ellog-02-gloss.py [ids…]   (SOLO_HTML=1 para revisar)
+Mismos tiempos que ellog-02.py (voz recortada de el log/2). Necesita internet al capturar (three.js y fuentes por CDN).
+Uso: SALIDA="el log/2/animaciones-gloss2" REL="el log/2/animaciones-gloss2" python3 ejemplos/ellog-02-gloss.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -436,7 +436,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/2/animaciones-gloss2')
+        rel = os.environ.get('REL', 'el log/2/animaciones-gloss2')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         ovs.append({'file': f'{rel}/{PRE}{SIGUEME[0]}.webm', 'start': SIGUEME[1], 'end': SIGUEME[2], 'trimIn': 0, 'scale': 1, 'position': 'center'})
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)

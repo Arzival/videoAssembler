@@ -3,7 +3,7 @@
   python3 cli/animaciones/motor/motor.py <guion.json> [--capturar] [--solo id1,id2] [--base ~/Documents/Videos]
 
 Guion (ver docs/plan-motor-animaciones.md, sección 4.3):
-  {"video": "noticias/10", "estilo": "recorte", "fin": 92.95, "prefijo": "elm10-",
+  {"video": "el log/10", "estilo": "recorte", "fin": 92.95, "prefijo": "elm10-",
    "transcripcion": "voz/palabras.json",          ← opcional: tiempos {"palabra": …} (relativo a la carpeta del video)
    "manifest_base": "manifest.json",               ← opcional: de aquí salen clips, voz y música del manifiesto nuevo
    "salida": "animaciones-motor",                   ← carpeta (relativa al video) de los HTML/WebM

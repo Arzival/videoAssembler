@@ -315,11 +315,42 @@ def _borde(seed):
     return 'polygon(' + ','.join(f'{x:.0f}px {y:.0f}px' for x, y in pts) + ')', izq
 
 
+def _entrada(tipo, seed):
+    """Entradas opcionales de la hoja nueva (sin fundidos): 'arriba' baja rasgada desde arriba, 'voltea' cae como página de
+    libro con bisagra a la izquierda, 'cae' es una hoja suelta que se azota sobre la mesa. Devuelve (css, html del borde)."""
+    if tipo == 'arriba':
+        r = _rnd(seed)
+        n = 26
+        e = [(i / n * 1120 - 20, 42 - _jit(r, 16)) for i in range(n + 1)]
+        def pol(Y):
+            return 'polygon(-20px -60px,1100px -60px,' + ','.join(f'{x:.0f}px {Y + y:.0f}px' for x, y in reversed(e)) + ')'
+        tira = 'polygon(0px 0px,1120px 0px,' + ','.join(f'{x + 20:.0f}px {y:.0f}px' for x, y in reversed(e)) + ')'
+        return (f'@keyframes rasgaV{{from{{clip-path:{pol(-120)}}}to{{clip-path:{pol(1990)}}}}}'
+                f'.hoja{{animation:rasgaV .6s cubic-bezier(.6,0,.25,1) both}}'
+                f'@keyframes rasgaVB{{from{{transform:translateY(-120px)}}to{{transform:translateY(1990px)}}}}'
+                f'.bordeH{{position:absolute;left:-20px;width:1120px;top:0;height:60px;z-index:99;pointer-events:none;background:#fbf8f1;'
+                f'filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));clip-path:{tira};animation:rasgaVB .6s cubic-bezier(.6,0,.25,1) both}}',
+                '<div class="bordeH"></div>')
+    if tipo == 'voltea':
+        return ('@keyframes volteaH{from{transform:perspective(2600px) rotateY(-84deg);filter:brightness(.55)}60%{filter:brightness(.9)}'
+                'to{transform:perspective(2600px) rotateY(0deg);filter:none}}'
+                '.hoja{transform-origin:0 50%;box-shadow:30px 0 50px rgba(0,0,0,.45);animation:volteaH .62s cubic-bezier(.5,0,.2,1) both}', '')
+    if tipo == 'cae':
+        return ('@keyframes caeH{from{transform:translate(90px,-2080px) rotate(-8deg)}62%{transform:translate(0,14px) rotate(.9deg)}'
+                '80%{transform:translate(0,-6px) rotate(-.3deg)}to{transform:none}}'
+                '.hoja{box-shadow:0 30px 70px rgba(0,0,0,.5);animation:caeH .58s cubic-bezier(.45,0,.4,1) both}', '')
+    raise ValueError(f'entrada desconocida: {tipo}')
+
+
 def page(css, body, dur, S0=0.0, fondo='papel', entra=True, seed=1, ac='var(--rojo)', ac2=None, transparente=False, js3d=None):
-    """Escena. fondo: papel | negra | cuad. entra=True → la hoja llega rasgada desde la derecha (0.6 s)."""
+    """Escena. fondo: papel | negra | cuad. entra=True → la hoja llega rasgada desde la derecha (0.6 s).
+    entra='arriba' | 'voltea' | 'cae' → otras entradas (ver _entrada); True sigue dando la de siempre."""
     cls = 'hoja ' + ('' if fondo == 'papel' else fondo)
     rasgo = ''
-    if entra and not transparente:
+    if isinstance(entra, str) and entra != 'rasga' and not transparente:
+        c2, rasgo = _entrada(entra, seed)
+        css += c2
+    elif entra and not transparente:
         clip, izq = _borde(seed)
         def pol(X):
             return 'polygon(' + ','.join(f'{X + x:.0f}px {y:.0f}px' for x, y in izq) + f',1200px 1960px,1200px -40px)'

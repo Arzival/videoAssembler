@@ -2,7 +2,7 @@
 tachones, sellos, tickets y recortes con cinta, 12 cps) + la Mac Studio en 3D fiel (macstudio3d.py: aluminio con reflejos, manzana,
 puertos del frente y rejilla de atrás) y piezas de cartón (tarjetas gráficas, laptop del homelab).
 Cuatro comparaciones: pestañas de Chrome · memoria unificada (DeepSeek R1 de ~400 GB) · precio de la RAM vs laptops · velocidad.
-Arriba, cabecera de periódico con cintillo rojo (la cinta de El Log). Tiempos = noticias/11/voz/voz-editada.wav (136.91 s).
+Arriba, cabecera de periódico con cintillo rojo (la cinta de El Log). Tiempos = el log/11/voz/voz-editada.wav (136.91 s).
 Uso: python3 ejemplos/ellog-11-recorte3d.py [ids…]   (SOLO_HTML=1 para revisar; si no, captura en lote)
 """
 import json, os, subprocess, sys
@@ -14,8 +14,8 @@ from recorte import titular, tacha, subraya, circulo, flecha, recorte, nota, sel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAP = os.path.join(HERE, '..', 'capturar.ts')
-OUT = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser('~/Documents/Videos/noticias/11/animaciones')))
-REL = os.environ.get('REL', 'noticias/11/animaciones')
+OUT = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser('~/Documents/Videos/el log/11/animaciones')))
+REL = os.environ.get('REL', 'el log/11/animaciones')
 WORK = os.path.join(OUT, '_html'); os.makedirs(WORK, exist_ok=True)
 FIN = 137.4
 TOP = 330          # primer renglón útil (debajo de la cabecera)
@@ -275,7 +275,7 @@ PRE = 'ellr3d11-'
 
 # ───────── tiempos: las escenas se escriben con los tiempos de la voz v1 (voz-editada-v1.wav); mapa-tiempos.json dice qué silencios se
 # recortaron después ([inicio viejo, inicio nuevo, largo] por tramo). Cada pieza convierte su tiempo nuevo al viejo al buscar cuadro.
-MAPA_F = os.path.expanduser('~/Documents/Videos/noticias/11/voz/mapa-tiempos.json')
+MAPA_F = os.path.expanduser('~/Documents/Videos/el log/11/voz/mapa-tiempos.json')
 MAPA = json.load(open(MAPA_F)) if os.path.exists(MAPA_F) else None
 
 

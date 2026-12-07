@@ -17,6 +17,10 @@ renderiza solo su tramo, así el corte entre páginas es invisible; la transici�
 ESC: cam = [[t, [px,py,pz], [tx,ty,tz], fov, foco, apertura, dur]], chat = [[t, 'yo'|'ia', texto]], vel (líneas/s),
 codigo = [líneas], lineas0, tazas = [[t, x, z]], hora = llaves de minutos desde medianoche, cabeza = llaves 0–1
 (cansancio), amanecer = llaves 0–1, apaga = segundo en que se apaga el monitor.
+Opt-in (sin la clave todo queda igual): vivo (brazos articulados que teclean; recarga, nuca, mira = llaves; sorbos = [[t, dur]],
+sorboTaza = [x, z]), sillaVacia = [x, z, giro], lampOn = segundo, faros = [t] (barrido de luz por la ventana), ventanas / azul =
+llaves 0–1 (ventanas de la ciudad encendidas / con luz de monitor), vaho = [[t, dur, texto, u, v, alto]] + empanado, postits =
+[[t, texto, x, y, z, giro, color, escala]] + postitsCaen, chatIA (la IA contesta con su texto), chatPx (letra del monitor).
 Zonas: texto principal x 60–1000 / y 280–1300; subtítulos y 1340–1520; libre abajo (y > 1600) y el borde derecho.
 """
 import html as _html
@@ -143,7 +147,8 @@ def page(S0, dur, capas, esc, marca=('DEBUG', '#01'), pr=PR):
     tres = (f'<script>window.MAD={cfg};window.__c3=new Promise(r=>window.__c3ok=r);</script>'
             f'<script type="importmap">{{"imports":{{"three":"{THREE}/build/three.module.js","three/addons/":"{THREE}/examples/jsm/"}}}}</script>'
             f'<script type="module">{rt}</script>')
-    return (f'<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>{CSS}</style>{tres}</head><body>'
+    fonts = FONTS.replace('&display', '&family=Caveat:wght@700&display') if (esc.get('postits') or esc.get('vaho')) else FONTS   # Caveat solo si hay post-its/vaho
+    return (f'<!doctype html><html><head><meta charset="utf-8">{fonts}<style>{CSS}</style>{tres}</head><body>'
             f'<div id="c3"></div>{mc}{"".join(capas)}<script>const S0={S0};{JS}</script></body></html>')
 
 

@@ -124,9 +124,9 @@ Implementación del plan de `docs/plan-motor-animaciones.md`, en el orden de su 
 - **Cómo funciona:** guion JSON → mismas páginas HTML de siempre → `overlays.json` y manifiesto. Los tiempos pueden ir amarrados a
   palabras (`{"palabra": "tres"}`). El guion se valida con mensajes claros antes de generar nada.
 - **Recorte:**
-  - la plantilla genérica `fases` reproduce El Log #09 **idéntico píxel por píxel** (`noticias/9/guion-motor.json`)
+  - la plantilla genérica `fases` reproduce El Log #09 **idéntico píxel por píxel** (`el log/9/guion-motor.json`)
   - 7 plantillas de alto nivel: titular, cifra, comparación, lista, cita, logo con dato y antes/después
-  - demo: `noticias/9/guion-plantillas.json` → `manifest de prueba/el-log-09-plantillas.json`
+  - demo: `el log/9/guion-plantillas.json` → `manifest de prueba/el-log-09-plantillas.json`
 - **Bauhaus:** tarjeta, escena, dato y sígueme. La réplica de dos piezas del Inventario #1 sale idéntica
   (`inventario/1/guion-motor.json`).
 - **Pendiente:** plantillas de Escritorio y Plastilina, y usarlo en el siguiente video real.
@@ -197,7 +197,7 @@ Implementación del plan de `docs/plan-motor-animaciones.md`, en el orden de su 
   - `inventario/1/prueba-hdr/`
   - `inventario/1/subtitulos/` y `videos/11/subtitulos/`
   - `videos/11/.proxies/`
-  - `noticias/9/animaciones-motor/` y `animaciones-plantillas/`
+  - `el log/9/animaciones-motor/` y `animaciones-plantillas/`
   - `inventario/1/animaciones-motor/`
   - `ayuda/catalogo.json` y `ayuda/.biblioteca/`
   - los manifests nuevos en `manifest de prueba/`

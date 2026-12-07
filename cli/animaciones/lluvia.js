@@ -141,7 +141,7 @@ const BASE = document.createElement('canvas'); BASE.width = CW; BASE.height = CH
     if (e.n === 1 && h(e.x) > .6) { g.fillRect(e.x + e.w * .5, e.top - 24, 3, 24) }
   }
 }
-const pintaCiudad = (t, am, lluvia) => {
+const pintaCiudad = (t, am, lluvia, rayo = 0) => {
   const g = CIU.g;
   // cielo bajo y nublado, iluminado de naranja por la ciudad
   const gr = g.createLinearGradient(0, 0, 0, CH);
@@ -177,6 +177,7 @@ const pintaCiudad = (t, am, lluvia) => {
     g.fillStyle = rg; g.fillRect(x - r * 3, y - r * 3, r * 6, r * 6) }
   // neblina gris del amanecer
   if (am > 0) { g.fillStyle = `rgba(130,140,155,${am * .32})`; g.fillRect(0, 0, CW, CH) }
+  if (rayo > 0) { g.fillStyle = `rgba(215,225,255,${rayo * .5})`; g.fillRect(0, 0, CW, CH * .7) }
   // lluvia que cae afuera (trazos finos)
   g.strokeStyle = `rgba(200,210,230,${.16 * lluvia})`; g.lineWidth = 1.2; g.beginPath();
   const fr = Math.floor(t * 30);
@@ -192,7 +193,8 @@ const aVidrio = (x, y) => [(x + 1.3) / 3.6 * VW, (1 - (y - .35) / 2.35) * VH];  
 let _vahoClave = '';
 const pintaVaho = t => {
   const vis = (ESC.vaho || []).map(([t0, d]) => t < t0 ? 0 : Math.min(1, (t - t0) / d));
-  const clave = vis.map(v => v.toFixed(3)).join(',');
+  const got = ESC.gotea ? (ESC.vaho || []).map(([t0, d]) => Math.max(0, Math.min(9, t - t0 - d))) : [];
+  const clave = vis.map(v => v.toFixed(3)).join(',') + got.map(v => v.toFixed(2)).join(',');
   if (clave === _vahoClave) return; _vahoClave = clave;
   const g = VAHO.g; g.fillStyle = '#000'; g.fillRect(0, 0, VW, VH);
   (ESC.vaho || []).forEach(([t0, d, txt, x, y, s], i) => {
@@ -204,9 +206,15 @@ const pintaVaho = t => {
     lineas.forEach((l, j) => {
       const w = anchos[j], vis = Math.max(0, Math.min(w, resto)); resto -= w;
       if (vis <= 0) return;
-      g.save(); g.beginPath(); g.rect(cx - 10, cy + j * px * 1.05 - px, vis + 14, px * 1.4); g.clip();
+      g.save(); g.beginPath(); g.rect(cx - 10, cy + j * px * 1.05 - px, vis + 14 + (ESC.gotea && vis >= w ? px * .3 : 0), px * 1.4); g.clip();
       g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = px * .03; g.lineJoin = 'round'; g.shadowColor = '#fff'; g.shadowBlur = px * .03;
       g.fillText(l, cx, cy + j * px * 1.05); g.strokeText(l, cx, cy + j * px * 1.05); g.restore();
+      // el agua condensada escurre desde las letras (ESC.gotea)
+      if (got[i] > 0) for (let q = 0; q < 5; q++) { const ret = h(i * 9 + j * 5 + q) * 2.2, dt = got[i] - ret; if (dt <= 0) continue;
+        const gx = cx + (.08 + h(q * 3.3 + j + i) * .84) * w, gy = cy + j * px * 1.05 - px * (.05 + h(q + j * 7) * .3), L = Math.min(px * (.9 + h(q * 7 + i) * 2.2), dt * px * .55);
+        g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = px * .03; g.beginPath(); g.moveTo(gx, gy);
+        for (let y2 = 0; y2 <= L; y2 += px * .08) g.lineTo(gx + Math.sin(y2 / px * 7 + q) * px * .012, gy + y2); g.stroke();
+        g.fillStyle = '#fff'; g.beginPath(); g.ellipse(gx + Math.sin(L / px * 7 + q) * px * .012, gy + L, px * .028, px * .04, 0, 0, 7); g.fill() }
     });
     g.restore();
   });
@@ -422,24 +430,87 @@ for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.
 // silla de oficina y silueta del dev (sin rostro)
 const TELA = std('#14161a', .92), SIL = std('#16191f', .85, 0, { envMapIntensity: .35 });
 const SX = .2, SZ = -.1;
-rbox(.5, .07, .48, .03, TELA, SX, .48, SZ); rbox(.46, .64, .06, .03, TELA, SX, .86, SZ + .26).rotation.x = -.08;
+rbox(.5, .07, .48, .03, TELA, SX, .48, SZ); const respaldo = rbox(.46, .64, .06, .03, TELA, SX, .86, SZ + .26); respaldo.rotation.x = -.08;
 cyl(.025, .025, .38, std('#2a2c30', .3, .8), SX, .26, SZ);
 for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; barra([SX, .07, SZ], [SX + Math.cos(a) * .3, .04, SZ + Math.sin(a) * .3], .015, std('#1d1f23', .4, .6)); add(new THREE.SphereGeometry(.022, 12, 10), NEG, SX + Math.cos(a) * .3, .022, SZ + Math.sin(a) * .3) }
-const dev = new THREE.Group(); scene.add(dev);
+// silla vacía del compañero de al lado: ESC.sillaVacia = [x, z, giro]
+if (ESC.sillaVacia) { const [vx, vz, vr] = ESC.sillaVacia, G = new THREE.Group(); G.position.set(vx, 0, vz); G.rotation.y = vr; scene.add(G);
+  rbox(.5, .07, .48, .03, TELA, 0, .48, 0, G); rbox(.46, .64, .06, .03, TELA, 0, .86, .26, G).rotation.x = -.08;
+  cyl(.025, .025, .38, std('#2a2c30', .3, .8), 0, .26, 0, 28, G);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + .3; barra([0, .07, 0], [Math.cos(a) * .3, .04, Math.sin(a) * .3], .015, std('#1d1f23', .4, .6), G); add(new THREE.SphereGeometry(.022, 12, 10), NEG, Math.cos(a) * .3, .022, Math.sin(a) * .3, G) } }
+// el dev cuelga de un pivote en la cadera (ESC.vivo lo recarga y lo gira); sin ESC.vivo queda como siempre
+const VIVO = !!ESC.vivo;
+const devPiv = new THREE.Group(); devPiv.position.set(SX, .52, SZ + .1); scene.add(devPiv);
+const dev = new THREE.Group(); dev.position.set(-SX, -.52, -SZ - .1); devPiv.add(dev);
 const parte = (g, x, y, z, rx = 0) => { const m = add(g, SIL, x, y, z, dev); m.rotation.x = rx; return m };
 const torso = parte(new THREE.CapsuleGeometry(.17, .38, 6, 18), SX, .86, SZ + .04, -.18); torso.scale.set(1.15, 1, .72);
 parte(new THREE.CapsuleGeometry(.06, .2, 4, 12), SX, 1.15, SZ - .04);
 const cabeza = parte(new THREE.SphereGeometry(.105, 28, 20), SX, 1.3, SZ - .1); cabeza.scale.set(.92, 1.08, 1);
 const capucha = parte(new THREE.SphereGeometry(.13, 24, 16, 0, Math.PI * 2, 0, Math.PI * .62), SX, 1.31, SZ - .07); capucha.rotation.x = -.5;
+const BRAZOS = [];
 for (const s of [-1, 1]) {
   const b = parte(new THREE.CapsuleGeometry(.05, .26, 4, 12), SX + s * .22, .92, SZ - .12, -.9); b.rotation.z = s * .12;
-  parte(new THREE.CapsuleGeometry(.042, .26, 4, 12), SX + s * .13, .8, SZ - .42, -1.45);
+  BRAZOS.push(b, parte(new THREE.CapsuleGeometry(.042, .26, 4, 12), SX + s * .13, .8, SZ - .42, -1.45));
 }
 { const hb = parte(new THREE.CapsuleGeometry(.075, .3, 4, 12), SX, 1.07, SZ); hb.rotation.z = Math.PI / 2; hb.scale.set(1, 1, .8) }
 const cabezaY = t => llaves(ESC.cabeza, t);
+// ---------- dev con vida (ESC.vivo): brazos articulados que teclean, se recarga (ESC.recarga 0–1), gira la cabeza
+// (ESC.mira, radianes; + = hacia su izquierda) y toma la taza (ESC.sorbos = [[t, dur]], ESC.sorboTaza = [x, z]) ----------
+const VIDA = { brazos: [], taza: null };
+if (VIVO) {
+  for (const b of BRAZOS) b.visible = false;
+  cabeza.rotation.order = capucha.rotation.order = 'YXZ';
+  const hueso = r => { const m = add(new THREE.CylinderGeometry(r, r * .86, 1, 14), SIL, 0, 0, 0); return m };
+  for (const s of [-1, 1]) VIDA.brazos.push({ s, a: hueso(.05), b: hueso(.042), codo: add(new THREE.SphereGeometry(.05, 14, 10), SIL, 0, 0, 0), mano: add(new THREE.SphereGeometry(.046, 14, 10), SIL, 0, 0, 0) });
+  const [tx, tz] = ESC.sorboTaza || [-.1, -.76];
+  const g = new THREE.Group(); g.position.set(tx, SUP, tz); scene.add(g); add(TAZA_G, CER, 0, 0, 0, g);
+  add(new THREE.TorusGeometry(.024, .0065, 10, 20, Math.PI * 1.2), CER, .042, .05, 0, g).rotation.z = -Math.PI / 2 - .3; g.rotation.y = 2.4;
+  add(new THREE.CircleGeometry(.034, 24), CAFE, 0, .06, 0, g).rotation.x = -Math.PI / 2;
+  VIDA.taza = g; VIDA.tazaPos = new THREE.Vector3(tx, SUP, tz);
+}
+const _A = new THREE.Vector3(), _B = new THREE.Vector3(), _C = new THREE.Vector3(), _D = new THREE.Vector3(), _E = new THREE.Vector3(), _UP = new THREE.Vector3(0, 1, 0);
+const tramo = (m, a, b) => { m.position.copy(a).add(b).multiplyScalar(.5); _D.copy(b).sub(a); m.scale.set(1, _D.length(), 1); m.quaternion.setFromUnitVectors(_UP, _D.normalize()) };
+const mezcla = (a, b, p) => a.map((x, i) => x + (b[i] - x) * p);
+const vida = t => {
+  const rec = llaves(ESC.recarga || [[0, 0]], t), mira = llaves(ESC.mira || [[0, 0]], t), tec = tecleando(t);
+  devPiv.rotation.x = rec * .2 + Math.sin(t * .9) * .004; devPiv.rotation.y = mira * .22;
+  respaldo.rotation.x = -.08 + rec * .17; respaldo.position.z = SZ + .26 + rec * .07;
+  torso.scale.z = .72 * (1 + Math.sin(t * 1.5) * .025);
+  // sorbo: 0 nada · sube la taza a la boca · la devuelve
+  let sor = 0, fase = 0;
+  for (const [t0, d] of ESC.sorbos || []) if (t >= t0 && t < t0 + d) { fase = (t - t0) / d; sor = 1 }
+  const boca = [SX - .02, 1.2 - cabezaY(t) * .07 + rec * .0, SZ - .23 + rec * .2];
+  devPiv.updateMatrixWorld(true);
+  for (const B of VIDA.brazos) {
+    const s = B.s;
+    _A.set(SX + s * .225, 1.07, SZ).applyMatrix4(dev.matrixWorld);   // hombro
+    let m = [KX + s * .075 + (tec ? Math.sin(t * 5.3 + s * 2) * .035 : 0), SUP + .05 + (tec ? Math.abs(Math.sin(t * 15 + s * 1.7)) * .014 : 0), KZ + .05 + (tec ? Math.sin(t * 3.1 + s) * .012 : 0)];
+    const regazo = [SX + s * .17, .64, SZ - .2];
+    m = mezcla(m, regazo, eio(Math.min(1, rec * 1.4)));
+    if (s < 0 && VIDA.taza) {
+      const tp = VIDA.tazaPos, ag = [tp.x + .0, tp.y + .055, tp.z + .0];
+      const p1 = eio(k(fase, 0, .16)), p2 = eio(k(fase, .16, .22)), p3 = eio(k(fase, .62, .2)), p4 = eio(k(fase, .84, .16));
+      if (sor) { const base = m; m = mezcla(m, ag, p1); m = mezcla(m, boca, p2 * (1 - p3)); m = mezcla(m, base, p4) }
+      const sube = sor ? p2 * (1 - p3) : 0;
+      VIDA.taza.position.set(tp.x + (boca[0] - tp.x) * sube, tp.y + (boca[1] - .055 - tp.y) * sube, tp.z + (boca[2] - tp.z) * sube);
+      VIDA.taza.rotation.x = -sube * k(fase, .38, .1) * (1 - k(fase, .56, .08)) * .7;
+    }
+    _B.set(...m);
+    // IK de dos huesos con el codo hacia abajo y afuera
+    const la = .33, lb = .36; _D.copy(_B).sub(_A); let d = _D.length(); if (d > la + lb - .004) { d = la + lb - .004; _B.copy(_A).addScaledVector(_D.normalize(), d) } else _D.normalize();
+    const x = (la * la - lb * lb + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, la * la - x * x));
+    _E.set(s * .45, -1, .25); _E.addScaledVector(_D, -_E.dot(_D)).normalize();
+    _C.copy(_A).addScaledVector(_D, x).addScaledVector(_E, hh);
+    tramo(B.a, _A, _C); tramo(B.b, _C, _B); B.codo.position.copy(_C); B.mano.position.copy(_B);
+  }
+  // cabeza: gira (mira) y se echa atrás al beber
+  const beb = sor ? eio(k(fase, .3, .12)) * (1 - eio(k(fase, .58, .1))) : 0;
+  for (const p of [cabeza, capucha]) { p.rotation.y = mira; p.rotation.x -= beb * .28 }
+};
+const rayoEn = t => { let f = 0; for (const t0 of ESC.rayos || []) { const d = t - t0; if (d < 0 || d > .9) continue; f = Math.max(f, d < .06 ? 1 : d < .13 ? .12 : d < .22 ? .8 : .8 * Math.exp(-(d - .22) * 7)) } return f };
 
 // post-its (se pegan al vidrio o al monitor): ESC.postits = [[t, texto, x, y, z, giro, color]]
-const POST = (ESC.postits || []).map(([t0, txt, x, y, z, rot, col]) => {
+const POST = (ESC.postits || []).map(([t0, txt, x, y, z, rot, col, esc = 1], pi) => {
   const L = lienzo(320, 320), g = L.g;
   const gr = g.createLinearGradient(0, 0, 0, 320); gr.addColorStop(0, col || '#f2df74'); gr.addColorStop(1, col ? col : '#e9cf5c');
   g.fillStyle = gr; g.fillRect(0, 0, 320, 320); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, 0, 320, 34);
@@ -447,7 +518,7 @@ const POST = (ESC.postits || []).map(([t0, txt, x, y, z, rot, col]) => {
   const ls = txt.split('\n'), fs = ls.length > 2 ? 64 : 78;
   ls.forEach((l, i) => { let f = i === 0 && ls.length > 1 ? fs * 1.12 : fs; g.font = `700 ${f}px "Caveat"`; const w = g.measureText(l).width; if (w > 280) { f *= 280 / w; g.font = `700 ${f}px "Caveat"` }
     g.fillText(l, 160, 170 + (i - (ls.length - 1) / 2) * fs * 1.02) });
-  const grp = new THREE.Group(); grp.position.set(x, y + .04, z); grp.rotation.z = rot; scene.add(grp);
+  const grp = new THREE.Group(); grp.position.set(x, y + .04 * esc, z); grp.rotation.z = rot; grp.scale.setScalar(esc); grp.userData = { x, y: y + .04 * esc, z, rot, pi }; scene.add(grp);
   const m = add(new THREE.PlaneGeometry(.08, .08, 1, 6), std('#ffffff', .9, 0, { map: L.tex, side: THREE.DoubleSide }), 0, -.04, 0, grp);
   return [grp, m, t0];
 });
@@ -485,7 +556,8 @@ const chatEn = t => {
     if (quien === 'yo') { const n = Math.min(txt.length, Math.floor((t - t0) * 20)); C.push({ yo: 1, t: txt.slice(0, n) + (n < txt.length && (t * 2 % 1) < .5 ? '▍' : '') }) }
     else {
       const n = Math.floor((Math.min(t, fin) - t0) * (ESC.vel || 9)); gen = t < fin;
-      C.push({ yo: 0, t: t < fin ? 'Escribiendo los cambios…' : 'Listo. Revisa los cambios.' });
+      // ESC.chatIA: la IA contesta con su texto (tecleado) en vez del rótulo genérico
+      C.push({ yo: 0, t: ESC.chatIA && txt ? txt.slice(0, Math.floor((t - t0) * 26)) : t < fin ? 'Escribiendo los cambios…' : 'Listo. Revisa los cambios.' });
       for (let j = 0; j < n; j++) L.push(ESC.codigo[(i * 17 + j) % ESC.codigo.length]);
     }
   });
@@ -503,12 +575,13 @@ const pintaPantalla = (t, on) => {
   g.textAlign = 'right'; g.fillStyle = '#7f8ba3'; g.fillText(gen ? 'generando' + '.'.repeat(1 + Math.floor(t * 2) % 3) : 'en espera', PW - 24, 24); g.textAlign = 'left';
   // panel de chat
   g.fillStyle = '#0e131d'; g.fillRect(0, 46, 560, PH - 46); g.fillStyle = '#1b2232'; g.fillRect(560, 46, 2, PH - 46);
-  g.font = '500 21px "IBM Plex Mono"';
-  const bloques = []; for (const m of C) { const ls = envolver(g, m.t, 470); bloques.push({ m, ls, alto: ls.length * 28 + 30 }) }
+  const CF = ESC.chatPx || 21, CL = Math.round(CF * 1.333);   // ESC.chatPx: cuerpo del chat (para planos cerrados a la pantalla)
+  g.font = `500 ${CF}px "IBM Plex Mono"`;
+  const bloques = []; for (const m of C) { const ls = envolver(g, m.t, 470); bloques.push({ m, ls, alto: ls.length * CL + 30 }) }
   let y = PH - 20; for (let i = bloques.length - 1; i >= 0 && y > 60; i--) { const b = bloques[i]; y -= b.alto;
     g.fillStyle = b.m.yo ? '#1c2537' : 'transparent'; if (b.m.yo) { g.beginPath(); g.roundRect(20, y, 520, b.alto - 10, 10); g.fill() }
-    g.fillStyle = b.m.yo ? '#ffffff' : '#9aa6bd'; g.font = b.m.yo ? '600 21px "IBM Plex Mono"' : '500 21px "IBM Plex Mono"';
-    b.ls.forEach((l, j) => g.fillText((j === 0 && b.m.yo ? '› ' : '  ') + l, 34, y + 22 + j * 28)) }
+    g.fillStyle = b.m.yo ? '#ffffff' : '#9aa6bd'; g.font = b.m.yo ? `600 ${CF}px "IBM Plex Mono"` : `500 ${CF}px "IBM Plex Mono"`;
+    b.ls.forEach((l, j) => g.fillText((j === 0 && b.m.yo ? '› ' : '  ') + l, 34, y + 22 + j * CL)) }
   // editor con el código que llega
   const alto = 24, vis = Math.floor((PH - 70) / alto), ini = Math.max(0, L.length - vis);
   g.font = '500 19px "IBM Plex Mono"';
@@ -551,24 +624,34 @@ window.__u3 = t => {
   const parp = t >= ESC.apaga - .18 && t < ESC.apaga && ((t - ESC.apaga + .18) * 22 % 2) < 1;
   const luz = on && !parp ? 1 : 0;
   const am = llaves(ESC.amanecer, t), ll = llaves(ESC.lluvia, t);
-  pintaCiudad(t, am, ll); pintaVaho(t); pintaSombraLluvia(t, ll);
+  const ry = rayoEn(t);
+  pintaCiudad(t, am, ll, ry); pintaVaho(t); pintaSombraLluvia(t, ll);
   pintaReloj(t, (t % 1) < .6); pintaPantalla(t, luz > 0); pintaTeclas(t);
-  const U = vidrio.material.uniforms; U.uT.value = t; U.uRain.value = ll; U.uFog.value = llaves(ESC.empanado, t); U.uGain.value = 1.25 + am * .5;
+  const U = vidrio.material.uniforms; U.uT.value = t; U.uRain.value = ll; U.uFog.value = llaves(ESC.empanado, t); U.uGain.value = 1.25 + am * .5 + ry * .9;
   monLuz.intensity = 2.6 * luz; monPunto.intensity = 1.6 * luz;
-  const lamp = t < ESC.apaga + .5 ? 1 : 0; lampLuz.intensity = 2.4 * lamp; foco.material.emissiveIntensity = 2.6 * lamp;
-  ventLuz.intensity = 9 + am * 14; ventLuz.color.setRGB(.62 + am * .2, .7 + am * .12, .84);
-  ventSuave.intensity = 1.2 + am * 3.5; sodio.intensity = .9 * (1 - am);
+  // ESC.lampOn = segundo en que se enciende la lámpara (parpadea al prender); sin la clave está prendida desde el inicio
+  const lOn = ESC.lampOn == null ? 1 : t < ESC.lampOn ? 0 : (t - ESC.lampOn < .28 && ((t - ESC.lampOn) * 18 % 2) > 1.1) ? 0 : 1;
+  const lamp = t < ESC.apaga + .5 ? lOn : 0; lampLuz.intensity = 2.4 * lamp; foco.material.emissiveIntensity = 2.6 * lamp;
+  ventLuz.intensity = 9 + am * 14 + ry * 42; ventLuz.color.setRGB(.62 + am * .2 + ry * .2, .7 + am * .12 + ry * .15, .84 + ry * .1);
+  ventSuave.intensity = 1.2 + am * 3.5 + ry * 3; sodio.intensity = .9 * (1 - am);
   scene.fog.color.setRGB(.024 + am * .05, .03 + am * .05, .045 + am * .06); scene.background.copy(scene.fog.color);
   // tazas
   let ult = null;
   for (const [g, t0] of TAZAS) { const s = eo(k(t, t0, .35)); g.visible = s > 0; g.scale.set(1, Math.max(.001, s), 1); if (s > 0) ult = [g, t0] }
   vapor.visible = !!ult; if (ult) { vapor.position.copy(ult[0].position); VAPOR.uniforms.uT.value = t; VAPOR.uniforms.uA.value = Math.max(0, 1 - (t - Math.max(0, ult[1])) / 60) * (.6 + .4 * lamp) }
   // post-its: se pegan doblándose desde el borde de arriba
-  for (const [grp, m, t0] of POST) { const s = eo(k(t, t0, .4)); grp.visible = t >= t0; grp.rotation.x = -(1 - s) * 1.25 + Math.sin(t * 1.7 + t0) * .015 }
+  for (const [grp, m, t0] of POST) { const s = eo(k(t, t0, .4)); grp.visible = t >= t0; grp.rotation.x = -(1 - s) * 1.25 + Math.sin(t * 1.7 + t0) * .015;
+    // ESC.postitsCaen = segundo en que se despegan uno por uno y caen a la repisa
+    if (ESC.postitsCaen != null) { const u = grp.userData, d = t - ESC.postitsCaen - u.pi * .45, piso = .385;
+      if (d > 0) { const pel = eio(k(d, 0, .5)), dc = Math.max(0, d - .35), y = Math.max(piso, u.y - .55 * dc * dc), ya = y <= piso;
+        grp.position.set(u.x + (ya ? Math.sin(u.pi * 2.1) * .05 : Math.sin(dc * 5 + u.pi) * .035 * Math.min(1, dc * 2)), y, u.z + .012 + Math.min(.07, dc * .09));
+        grp.rotation.x = ya ? -Math.PI / 2 + .04 : pel * .9 + Math.sin(dc * 7 + u.pi) * .5 * Math.min(1, dc * 2); grp.rotation.z = u.rot + (ya ? u.pi * .7 : dc * (u.pi % 2 ? 1.3 : -1.1)) }
+      else { grp.position.set(u.x, u.y, u.z); grp.rotation.z = u.rot } } }
   // cansancio
   const hy = cabezaY(t); for (const p of [cabeza, capucha]) { p.position.y = (p === cabeza ? 1.3 : 1.31) - hy * .07; p.position.z = (p === cabeza ? SZ - .1 : SZ - .07) - hy * .03 }
   cabeza.rotation.x = hy * .35; capucha.rotation.x = -.5 + hy * .35;
   dev.rotation.x = Math.sin(t * .9) * .006;
+  if (VIVO) vida(t);
   const c = camEn(t), tb = Math.sin(t * .37) * .005, tc = Math.cos(t * .29) * .004;
   cam.position.set(c[0] + tb, c[1] + tc, c[2]); cam.fov = c[6]; cam.updateProjectionMatrix(); cam.lookAt(c[3], c[4], c[5]);
   bokeh.uniforms.focus.value = c[7]; bokeh.uniforms.aperture.value = c[8];

@@ -3,8 +3,8 @@
 desconocido, ventanitas de sitios en cascada, barra de progreso que instala el parche y un cursor que hace clic.
 Capas: 'mesa' (escritorio opaco con íconos, todo el video) → un capítulo transparente por noticia (sus ventanas se cierran
 con los rectángulos de zoom mientras abren las del siguiente) → 'seguir' → 'barra' (menú + marquesina «última hora» = la cinta).
-Tiempos = voz recortada de noticias/8 (97.46 s), los mismos de ellog-08-recorte.py.
-Uso: SALIDA=~/Documents/Videos/noticias/8/escritorio REL=noticias/8/escritorio python3 ejemplos/ellog-08-escritorio.py [ids…]   (SOLO_HTML=1 para revisar)
+Tiempos = voz recortada de el log/8 (97.46 s), los mismos de ellog-08-recorte.py.
+Uso: SALIDA="~/Documents/Videos/el log/8/escritorio" REL="el log/8/escritorio" python3 ejemplos/ellog-08-escritorio.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -13,7 +13,7 @@ from escritorio import sprite, teclea, progreso, N, cursor, grafica, ap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAP = os.path.join(HERE, '..', 'capturar.ts')
-OUT = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser('~/Documents/Videos/noticias/8/escritorio')))
+OUT = os.path.abspath(os.environ.get('SALIDA', os.path.expanduser('~/Documents/Videos/el log/8/escritorio')))
 WORK = os.path.join(OUT, '_html'); os.makedirs(WORK, exist_ok=True)
 FIN = 97.46
 TOP = 150                    # debajo de la barra de menú + marquesina
@@ -274,7 +274,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/8/escritorio')
+        rel = os.environ.get('REL', 'el log/8/escritorio')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)
         print('overlays.json')

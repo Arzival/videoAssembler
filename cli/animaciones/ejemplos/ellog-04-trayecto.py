@@ -5,7 +5,7 @@ tres columnas de microtexto, pie con «paradas» marcadas por una línea de colo
 apiladas como baraja, las píldoras de las próximas noticias con su minuto. El objeto 3D va debajo de la tarjeta.
 Misma voz y tiempos que «Destino» (ellog-04-destino.py); reutiliza de ahí la cinta, el 3D y la tarjeta «Sígueme».
 Barras, anillos y contadores se mueven con data-k / data-r / data-n (claves [[t, valor], [t, valor, duración], …] en segundos del video).
-Uso: SALIDA=noticias/4/trayecto REL=noticias/4/trayecto python3 ejemplos/ellog-04-trayecto.py [ids…]   (SOLO_HTML=1 para revisar)
+Uso: SALIDA="el log/4/trayecto" REL="el log/4/trayecto" python3 ejemplos/ellog-04-trayecto.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import importlib.util, json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -406,7 +406,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/4/trayecto')
+        rel = os.environ.get('REL', 'el log/4/trayecto')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)
         print('overlays.json')

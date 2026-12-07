@@ -1,7 +1,7 @@
 """El Log #03 · estilo «gloss 2». Sin intro hablada: arriba va una cinta de noticiero fija («EL LOG» + titular de la
 noticia en curso + texto corrido) durante todo el video; las escenas dejan libre la franja superior (títulos en top 410).
-Tiempos = voz recortada de noticias/3 (voz/voz-norm.wav, 100.86 s). Necesita internet al capturar (three.js y fuentes por CDN).
-Uso: SALIDA=noticias/3/animaciones REL=noticias/3/animaciones python3 ejemplos/ellog-03-gloss.py [ids…]   (SOLO_HTML=1 para revisar)
+Tiempos = voz recortada de el log/3 (voz/voz-norm.wav, 100.86 s). Necesita internet al capturar (three.js y fuentes por CDN).
+Uso: SALIDA="el log/3/animaciones" REL="el log/3/animaciones" python3 ejemplos/ellog-03-gloss.py [ids…]   (SOLO_HTML=1 para revisar)
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -452,7 +452,7 @@ if __name__ == '__main__':
         r = subprocess.run(['node', CAP, path, f'{b - a:.2f}', f'{OUT}/{PRE}{pid}.webm'], capture_output=True, text=True)
         print(r.stdout.strip() or r.stderr[-600:], flush=True)
     if not solo:
-        rel = os.environ.get('REL', 'noticias/3/animaciones')
+        rel = os.environ.get('REL', 'el log/3/animaciones')
         ovs = [{'file': f'{rel}/{PRE}{pid}.webm', 'start': a, 'end': round(min(b, FIN), 2), 'trimIn': 0, 'scale': 1, 'position': 'center'} for pid, a, b, _ in PIEZAS]
         json.dump(ovs, open(f'{OUT}/overlays.json', 'w'), indent=2, ensure_ascii=False)
         print('overlays.json')

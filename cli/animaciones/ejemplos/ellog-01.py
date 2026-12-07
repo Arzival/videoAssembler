@@ -1,5 +1,5 @@
-"""El Log #01 (semana del 5 al 9 oct 2026). Tiempos = segundos del video final (noticias/1).
-Uso: SALIDA=noticias/1/animaciones python3 ejemplos/ellog-01.py [ids…]   (SOLO_HTML=1 para revisar)
+"""El Log #01 (semana del 5 al 9 oct 2026). Tiempos = segundos del video final (el log/1).
+Uso: SALIDA="el log/1/animaciones" python3 ejemplos/ellog-01.py [ids…]   (SOLO_HTML=1 para revisar)
 Imprime al final los overlays listos para el manifiesto.
 """
 import json, os, subprocess, sys
